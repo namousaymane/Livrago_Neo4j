@@ -1,0 +1,1042 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}" />
+    <style>
+        .produit-filtres {
+            height: 100vh;
+            overflow-y: auto;
+            padding-right: 15px;
+            position: sticky;
+            top: 0;
+            scrollbar-width: thin;
+            scrollbar-color: #f94a3d #f5f5f5;
+        }
+
+        .produit-filtres::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .produit-filtres::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+
+        .produit-filtres::-webkit-scrollbar-thumb {
+            background-color: #f94a3d;
+            border-radius: 3px;
+            min-height: 40px;
+        }
+
+        .produit-filtres::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        .filter-menu {
+            margin-bottom: 2rem;
+        }
+
+        /* --- NOUVEAU STYLE DU POPUP --- */
+        .product-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            /* Fond un peu plus sombre */
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            /* Effet flou moderne derrière */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-popup.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .product-popup-content {
+            background: white;
+            border-radius: 20px;
+            /* Coins plus arrondis */
+            width: 95%;
+            max-width: 900px;
+            /* Plus large pour le layout 2 colonnes */
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 0;
+            /* On gère le padding à l'intérieur */
+            display: flex;
+            flex-direction: column;
+            border: #f94a3d solid 5px;
+        }
+
+        /* Bouton fermer flottant */
+        .close-popup {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: #f1f1f1;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #333;
+            z-index: 10;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-popup:hover {
+            background: #f94a3d;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        /* Layout Principal (Image + Infos) */
+        .popup-main-section {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        .popup-col-image {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 1rem;
+        }
+
+        .popup-col-image img {
+            max-width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            transition: transform 0.3s;
+        }
+
+        .popup-col-image img:hover {
+            transform: scale(1.05);
+        }
+
+        .popup-col-info {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .popup-category {
+            color: #888;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .popup-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .popup-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #f94a3d;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Description avec "Voir plus" */
+        .popup-description-wrapper {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .popup-description {
+            color: #555;
+            line-height: 1.6;
+            font-size: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            /* Limite à 3 lignes */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .popup-description.expanded {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+
+        .read-more-btn {
+            background: none;
+            border: none;
+            color: #f94a3d;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            display: none;
+            /* Caché par défaut, affiché via JS si texte long */
+        }
+
+        /* Actions principales */
+        .popup-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .btn-add-main {
+            background: #f94a3d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(249, 74, 61, 0.3);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-add-main:hover {
+            background: #e03e32;
+            transform: translateY(-2px);
+        }
+
+        .btn-add-main:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* --- SECTION RECOMMANDATIONS --- */
+        .popup-recos-section {
+            background: #fdfdfd;
+            border-top: 1px solid #eee;
+            padding: 1.5rem 2rem;
+        }
+
+        .popup-recos-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .popup-recos-title i {
+            color: #f94a3d;
+        }
+
+        /* Scroll Horizontal pour les recos */
+        .recos-container {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #ddd transparent;
+        }
+
+        .recos-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .recos-container::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 3px;
+        }
+
+        .reco-card {
+            min-width: 160px;
+            max-width: 160px;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 10px;
+            position: relative;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reco-card:hover {
+            border-color: #f94a3d;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .reco-img-wrapper {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .reco-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .reco-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+            line-height: 1.2;
+            height: 2.4em;
+            /* Limite à 2 lignes */
+            overflow: hidden;
+        }
+
+        .reco-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .reco-price {
+            font-weight: 700;
+            color: #f94a3d;
+            font-size: 0.95rem;
+        }
+
+        /* Petit bouton + rond */
+        .btn-reco-add {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            border: none;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reco-add:hover {
+            background: #f94a3d;
+            color: white;
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .popup-main-section {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+
+            .popup-col-image,
+            .popup-col-info {
+                min-width: 100%;
+            }
+
+            .popup-col-image img {
+                max-height: 200px;
+            }
+
+            .popup-title {
+                font-size: 1.5rem;
+            }
+        }
+
+
+
+
+        .btn-plus {
+            left: 1.2rem;
+        }
+
+
+        .btn-plus:hover {
+            background: #e03e32;
+        }
+
+        .close-popup {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .close-popup:hover {
+            color: #f94a3d;
+        }
+
+        .cart-items {
+            margin-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .cart-item-price {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .cart-total-row {
+            text-align: right;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .btn-valider {
+            background: #f94a3d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0.75rem 2rem;
+            cursor: pointer;
+            font-size: 1.7rem;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+
+        .btn-valider:hover {
+            background: #e03e32;
+        }
+    </style>
+    <title>Produits - LivraGo</title>
+</head>
+
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="row d-flex container">
+                <a href="{% url 'livrago:home' %}" class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+                </a>
+
+                <ul class="nav-list d-flex">
+                    <a href="{% url 'livrago:home' %}">Accueil</a>
+                    <a href="">À propos</a>
+                    <a href="{% url 'livrago:produit_list' %}">Produits</a>
+                    <a href="">Catégories</a>
+                    <a href="">Promotions</a>
+                    <a href="">Contact</a>
+                    <span class="close d-flex"><i class="bx bx-x"></i></span>
+                </ul>
+
+                <div class="col d-flex">
+                    {% if user.is_authenticated and user.role == 'client' %}
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <i class='bx bxs-user-circle'></i>
+                            <span>{{ user.username }}</span>
+                            <i class='bx bx-chevron-right'></i>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="{% url 'livrago:profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                            <a href="{% url 'logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'livrago:register' %}" class="btn"
+                        style="background:#fff;color:#f94a3d;border:2px solid #f94a3d;margin-left:10px;">S'inscrire</a>
+                    <a href="{% url 'livrago:login' %}" class="btn"
+                        style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+                    {% endif %}
+                </div>
+
+                <div class="hamburger d-flex">
+                    <i class="bx bx-menu"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container-fluid py-5" style="margin: 2em 0 2em 0;">
+        <div class="produit-layout">
+            <aside class="produit-filtres">
+                <h5 class="mb-4"><i class="bx bx-grid-alt"></i> Catégories</h5>
+                <ul class="filter-menu">
+                    <li>
+                        <a href="{% url 'livrago:produit_list' %}"
+                            class="filter-title {% if not categorie_actuelle %}active{% endif %}">
+                            Tous les produits
+                        </a>
+                    </li>
+                    <li class="filter-separator"></li>
+                    {% for categorie in categories %}
+                    <li>
+                        <a href="{% url 'livrago:produit_list' %}?categorie={{ categorie }}"
+                            class="filter-title {% if categorie_actuelle == categorie %}active{% endif %}">
+                            {% if categorie == 'CAN' %}
+                            <i class="bx bx-football"></i>
+                            {% endif %}
+                            {{ categorie }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </aside>
+
+            <section>
+                <div class="search-container mb-4">
+                    <div class="search-form">
+                        <input type="search" id="search-input" placeholder="Rechercher un produit..."
+                            class="search-input">
+                    </div>
+                </div>
+                <h2 class="mb-4" style="font-weight: 700; font-size: 2.4rem;" id="search-title">
+                    {% if categorie_actuelle %}
+                    {{ categorie_actuelle }}
+                    {% else %}
+                    Nos Produits
+                    {% endif %}
+                </h2>
+                <div class="produit-grid" id="produits-container">
+                    {% for produit in produits %}
+                    <div class="produit-card" data-produit-id="{{ produit.id }}">
+                        {% if produit.categorie == 'CAN' %}
+                        <span class="badge-promo" style="
+    background: var(--deep-yellow);
+    color: var(--black-color);
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    left: auto;   
+    width: auto; 
+    z-index: 10;  
+    padding: 5px 10px;
+    border-radius: 4px;
+">
+    Spécial CAN
+</span>
+                        {% endif %}
+                        {% if produit.image %}
+                        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="produit-img">
+                        {% else %}
+                        <img src="https://via.placeholder.com/110x110?text=Image" alt="{{ produit.nom }}"
+                            class="produit-img">
+                        {% endif %}
+                        <button class="btn-plus"><i class="bx bx-plus"></i></button>
+                        <div class="produit-info">
+                            <div class="produit-title">{{ produit.nom }}</div>
+                            <div class="produit-price">{{ produit.prix }} MAD</div>
+                            <div class="produit-categorie" style="font-size:1.2rem;color:#888;">{{ produit.categorie }}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="grid-column: 1/-1; text-align: center; color: #888; font-size: 1.5rem;">Aucun produit
+                        disponible.</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <aside class="produit-panier">
+                <h4 class="mb-4">Votre panier</h4>
+                <div class="cart-illustration">
+                    <img src="{% static 'livrago/images/empty-cart.png' %}" alt="Panier vide">
+                </div>
+                <div class="cart-empty-text">
+                    <p>Votre panier est vide, ajoutez des produits !</p>
+                </div>
+                <div class="cart-total-row">
+                    <span>Atteignez <b>60,00 MAD</b> pour économiser <b style="color: var(--primary-color);">7,00
+                            MAD</b> en frais!</span>
+                </div>
+                <button class="btn-valider" id="valider-commande-btn" style="display: none;">Valider la
+                    commande</button>
+            </aside>
+        </div>
+        <div class="product-popup" id="productPopup">
+            <div class="product-popup-content">
+                <button class="close-popup"><i class='bx bx-x'></i></button>
+
+                <div class="popup-main-section">
+                    <div class="popup-col-image">
+                        <img id="popupProductImage" src="" alt="Image produit" />
+                    </div>
+
+                    <div class="popup-col-info">
+                        <div class="popup-category" id="popupProductCategory">Catégorie</div>
+                        <h2 class="popup-title" id="popupProductName">Nom du produit</h2>
+                        <div class="popup-price"><span id="popupProductPrice">0.00</span> MAD</div>
+
+                        <div class="popup-description-wrapper">
+                            <p class="popup-description" id="popupProductDescription">
+                                Description du produit...
+                            </p>
+                            <button id="readMoreBtn" class="read-more-btn">Voir plus</button>
+                        </div>
+
+                        <div class="popup-actions">
+                            <div
+                                style="display:flex; align-items:center; background:#f1f1f1; border-radius:50px; padding:5px 15px;">
+                                <span style="font-weight:600; margin-right:10px;">Qté:</span>
+                                <input type="number" id="popupQuantity" value="1" min="1"
+                                    style="width:40px; border:none; background:transparent; font-weight:bold; text-align:center;">
+                            </div>
+
+                            <button class="btn-add-main" id="popupAddToCart">
+                                <i class='bx bx-cart-add'></i> Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="popup-recos-section" id="popupRecosSection" style="display:none;">
+                    <div class="popup-recos-title">
+                        <i class='bx bxs-hot'></i> Souvent acheté avec :
+                    </div>
+                    <div class="recos-container" id="popupRecosContainer">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="row container">
+            <div class="col">
+                <div class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="logo" />
+                </div>
+                <p>
+                    LivraGo est votre service de livraison de courses à domicile, offrant une large sélection
+                    de produits frais et de qualité directement livrés chez vous.
+                </p>
+                <div class="icons d-flex">
+                    <div class="icon d-flex"><i class="bx bxl-facebook"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-twitter"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-instagram"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-tiktok"></i></div>
+                </div>
+            </div>
+            <div class="col">
+                <div>
+                    <h4>LivraGo</h4>
+                    <a href="">À propos de nous</a>
+                    <a href="">Blog</a>
+                    <a href="">Tous les Produits</a>
+                    <a href="">Carte des Locations</a>
+                </div>
+                <div>
+                    <h4>Services</h4>
+                    <a href="">Suivi de commande</a>
+                    <a href="">Liste de souhaits</a>
+                    <a href="">Mon compte</a>
+                    <a href="">Conditions d'utilisation</a>
+                </div>
+                <div>
+                    <h4>Support</h4>
+                    <a href="">FAQ</a>
+                    <a href="">Politique de confidentialité</a>
+                    <a href="">Nous rejoindre</a>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <a href="">WhatsApp</a>
+                    <a href="">Support 24/7</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script src="{% static 'livrago/js/cart.js' %}"></script>
+    <script src="{% static 'livrago/js/user-menu.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('search-input');
+            const produitsContainer = document.getElementById('produits-container');
+            const searchTitle = document.getElementById('search-title');
+            let searchTimeout;
+
+            searchInput.addEventListener('input', function () {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+
+                if (query) {
+                    searchTitle.textContent = `Résultats pour "${query}"`;
+                } else {
+                    searchTitle.textContent = 'Nos Produits';
+                }
+
+                searchTimeout = setTimeout(() => {
+                    if (query.length >= 2) {
+                        fetch(`/recherche-produits/?q=${encodeURIComponent(query)}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.produits.length === 0) {
+                                    produitsContainer.innerHTML = `
+                                    <div style="grid-column: 1/-1; text-align: center; color: #888; font-size: 1.5rem;">
+                                        Aucun produit trouvé pour "${query}"
+                                    </div>`;
+                                } else {
+                                    produitsContainer.innerHTML = data.produits.map(produit => `
+                                    <div class="produit-card" data-produit-id="${produit.id}">
+                                        ${produit.categorie === 'Test' ?
+                                            '<span class="badge-promo" style="background: var(--deep-yellow); color: var(--black-color);">Test</span>'
+                                            : ''}
+                                        <img src="${produit.image || 'https://via.placeholder.com/110x110?text=Image'}" 
+                                             alt="${produit.nom}" 
+                                             class="produit-img">
+                                        <button class="btn-plus"><i class="bx bx-plus"></i></button>
+                                        <div class="produit-info">
+                                            <div class="produit-title">${produit.nom}</div>
+                                            <div class="produit-price">${produit.prix} MAD</div>
+                                            <div class="produit-categorie" style="font-size:1.2rem;color:#888;">${produit.categorie}</div>
+                                        </div>
+                                    </div>
+                                `).join('');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Erreur lors de la recherche:', error);
+                            });
+                    } else if (query.length === 0) {
+                        window.location.reload();
+                    }
+                }, 300);
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const productImages = document.querySelectorAll('.produit-img');
+            const productPopup = document.getElementById('productPopup');
+            const closePopupBtn = document.querySelector('.product-popup .close-popup');
+            const popupProductName = document.getElementById('popupProductName');
+            const popupProductImage = document.getElementById('popupProductImage');
+            const popupProductPrice = document.getElementById('popupProductPrice');
+            const popupProductCategory = document.getElementById('popupProductCategory');
+            const popupProductDescription = document.getElementById('popupProductDescription');
+            const popupAddToCart = document.getElementById('popupAddToCart');
+
+            function openProductPopup() {
+                productPopup.classList.add('active');
+            }
+
+            function closeProductPopup() {
+                productPopup.classList.remove('active');
+            }
+
+
+            // GESTION DU BOUTON "VOIR PLUS"
+            const descElement = document.getElementById('popupProductDescription');
+            const readMoreBtn = document.getElementById('readMoreBtn');
+
+            readMoreBtn.addEventListener('click', function () {
+                if (descElement.classList.contains('expanded')) {
+                    descElement.classList.remove('expanded');
+                    this.textContent = 'Voir plus';
+                } else {
+                    descElement.classList.add('expanded');
+                    this.textContent = 'Voir moins';
+                }
+            });
+
+            // Fonction générique pour ajouter au panier (utilisée par le bouton principal et les recos)
+            window.addToCartSimple = function (produitId, quantite = 1) {
+                fetch("{% url 'livrago:ajouter_au_panier' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ produit_id: produitId, quantite: quantite })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+
+                            const toast = document.createElement('div');
+                            toast.style.position = 'fixed'; toast.style.bottom = '20px'; toast.style.right = '20px';
+                            toast.style.background = '#28a745'; toast.style.color = 'white';
+                            toast.style.padding = '10px 20px'; toast.style.borderRadius = '5px'; toast.style.zIndex = '3000';
+                            toast.textContent = 'Ajouté au panier !';
+                            document.body.appendChild(toast);
+                            setTimeout(() => toast.remove(), 2000);
+
+                            updateCartUI(); // Met à jour le panier latéral
+                        }
+                    });
+            };
+
+            // LOGIQUE D'OUVERTURE DU POPUP
+            productImages.forEach(image => {
+                image.addEventListener('click', function () {
+                    const produitCard = this.closest('.produit-card');
+                    const produitId = produitCard.dataset.produitId;
+
+                    // Reset du popup avant chargement
+                    document.getElementById('popupQuantity').value = 1;
+                    descElement.classList.remove('expanded');
+                    readMoreBtn.style.display = 'none';
+                    document.getElementById('popupRecosContainer').innerHTML = '<div style="padding:10px">Chargement...</div>';
+
+                    fetch(`/produit-details/${produitId}/`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                // 1. Remplissage des infos principales
+                                document.getElementById('popupProductName').textContent = data.produit.nom;
+                                document.getElementById('popupProductImage').src = data.produit.image || 'https://via.placeholder.com/300';
+                                document.getElementById('popupProductPrice').textContent = data.produit.prix;
+                                document.getElementById('popupProductCategory').textContent = data.produit.categorie;
+
+                                // Gestion description longue
+                                const description = data.produit.description || 'Aucune description.';
+                                descElement.textContent = description;
+                                // On vérifie grossièrement la longueur pour afficher "Voir plus"
+                                if (description.length > 150) {
+                                    readMoreBtn.style.display = 'block';
+                                    readMoreBtn.textContent = 'Voir plus';
+                                }
+
+                                // Bouton principal d'ajout
+                                const mainAddBtn = document.getElementById('popupAddToCart');
+                                // On clone le bouton pour supprimer les anciens event listeners accumulés
+                                const newBtn = mainAddBtn.cloneNode(true);
+                                mainAddBtn.parentNode.replaceChild(newBtn, mainAddBtn);
+
+                                newBtn.addEventListener('click', function () {
+                                    const qte = document.getElementById('popupQuantity').value;
+                                    addToCartSimple(data.produit.id, parseInt(qte));
+                                    closeProductPopup(); // On ferme après l'ajout principal ? Ou on laisse ouvert ? À toi de voir.
+                                });
+
+                                const recoSection = document.getElementById('popupRecosSection');
+                                const recoContainer = document.getElementById('popupRecosContainer');
+                                recoContainer.innerHTML = '';
+
+                                if (data.recommendations && data.recommendations.length > 0) {
+                                    recoSection.style.display = 'block';
+
+                                    data.recommendations.forEach(reco => {
+                                        const cardHTML = `
+                                    <div class="reco-card">
+                                        <a href="#" style="text-decoration:none; color:inherit;">
+                                            <div class="reco-img-wrapper">
+                                                <img src="${reco.image || 'https://via.placeholder.com/100'}" class="reco-img" alt="${reco.nom}">
+                                            </div>
+                                            <div class="reco-title">${reco.nom}</div>
+                                        </a>
+                                        <div class="reco-footer">
+                                            <span class="reco-price">${reco.prix} MAD</span>
+                                            <button class="btn-reco-add" onclick="addToCartSimple(${reco.id}, 1)" title="Ajouter">
+                                                <i class='bx bx-plus'></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                                        recoContainer.insertAdjacentHTML('beforeend', cardHTML);
+                                    });
+                                } else {
+                                    recoSection.style.display = 'none';
+                                }
+
+                                openProductPopup();
+                            }
+                        })
+                        .catch(err => console.error(err));
+                });
+            });
+
+            closePopupBtn.addEventListener('click', closeProductPopup);
+
+            productPopup.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeProductPopup();
+                }
+            });
+
+            popupAddToCart.addEventListener('click', function () {
+                const produitId = this.dataset.produitId;
+                fetch("{% url 'livrago:ajouter_au_panier' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ produit_id: produitId, quantite: 1 })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        function showToast(message) {
+                            const toast = document.createElement('div');
+                            toast.style.position = 'fixed';
+                            toast.style.bottom = '20px';
+                            toast.style.right = '20px';
+                            toast.style.background = '#f94a3d';
+                            toast.style.color = 'white';
+                            toast.style.padding = '10px 20px';
+                            toast.style.borderRadius = '5px';
+                            toast.style.zIndex = '1000';
+                            toast.textContent = message;
+                            document.body.appendChild(toast);
+                            setTimeout(() => toast.remove(), 3000);
+                        }
+
+                        if (data.success) {
+                            showToast('Produit ajouté au panier !');
+                            closeProductPopup();
+                            updateCart();
+                        } else if (data.error) {
+                        } else {
+                            alert('Erreur lors de l\'ajout au panier.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        alert('Une erreur est survenue.');
+                    });
+            });
+
+            function updateCartUI() {
+                fetch("{% url 'livrago:panier_json' %}")
+                    .then(response => response.json())
+                    .then(data => {
+                        const cartContainer = document.querySelector('.produit-panier');
+                        const cartIllustration = cartContainer.querySelector('.cart-illustration');
+                        const cartEmptyText = cartContainer.querySelector('.cart-empty-text');
+                        const cartTotalRow = cartContainer.querySelector('.cart-total-row');
+                        const validateButton = document.getElementById('valider-commande-btn');
+
+                        const existingItems = cartContainer.querySelector('.cart-items');
+                        if (existingItems) {
+                            existingItems.remove();
+                        }
+
+                        if (data.items.length === 0) {
+                            cartIllustration.style.display = 'block';
+                            cartEmptyText.style.display = 'block';
+                            cartTotalRow.style.display = 'block';
+                            validateButton.style.display = 'none';
+                        } else {
+                            cartIllustration.style.display = 'none';
+                            cartEmptyText.style.display = 'none';
+                            cartTotalRow.style.display = 'block';
+                            validateButton.style.display = 'block';
+
+                            let cartItems = cartContainer.querySelector('.cart-items');
+                            if (!cartItems) {
+                                cartItems = document.createElement('div');
+                                cartItems.className = 'cart-items';
+                                cartContainer.insertBefore(cartItems, cartTotalRow);
+                            }
+
+                            cartItems.innerHTML = data.items.map(item => `
+                    <div class="cart-item" data-produit-id="${item.id}">
+                        <img src="${item.image || 'https://via.placeholder.com/50x50?text=Image'}" alt="${item.nom}" class="cart-item-img">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.nom}</div>
+                            <div class="cart-item-price">${item.prix} MAD x ${item.quantite} = ${item.sous_total} MAD</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                            cartTotalRow.innerHTML = `
+                    <span>Atteignez <b>60,00 MAD</b> pour économiser <b style="color: var(--primary-color);">7,00 MAD</b> en frais!</span>
+                    <div>Total: <b>${data.total.toFixed(2)} MAD</b></div>
+                `;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erreur lors de la mise à jour du panier:', error);
+                    });
+            }
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+</body>
+
+</html>

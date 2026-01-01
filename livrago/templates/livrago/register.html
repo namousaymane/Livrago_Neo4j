@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+    <title>Inscription - LivraGo</title>
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <style>
+        :root {
+            --register-primary: #f94a3d;
+            --register-primary-hover: #e83b2e;
+            --register-border: #eaeaea;
+            --register-bg: #fff;
+            --register-label: #212244;
+            --register-placeholder: #bdbdbd;
+            --register-link: #f94a3d;
+            --register-link-hover: #e83b2e;
+            --register-radius: 0.7rem;
+            --register-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        body {
+            background: linear-gradient(145deg, rgba(249, 74, 61, 0.1) 60%, rgba(255, 229, 7, 0.1));
+            min-height: 100vh;
+        }
+        .register-card {
+            background: var(--register-bg);
+            max-width: 430px;
+            margin: 40px auto;
+            border-radius: var(--register-radius);
+            box-shadow: var(--register-shadow);
+            padding: 2.5rem 2rem 2rem 2rem;
+        }
+
+        .register-title {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--register-label);
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .register-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .register-form label {
+            display: block;
+            font-weight: 600;
+            color: var(--register-label);
+            margin-bottom: 0.7rem;
+            font-size: 1.1rem;
+        }
+
+        .register-form input {
+            width: 100%;
+            padding: 1.1rem 1rem;
+            border: 1px solid var(--register-border);
+            border-radius: var(--register-radius);
+            font-size: 1.1rem;
+            background: var(--register-bg);
+            color: var(--register-label);
+            transition: border-color 0.2s;
+        }
+
+        .register-form input::placeholder {
+            color: var(--register-placeholder);
+            font-weight: 400;
+        }
+
+        .register-form input:focus {
+            border-color: var(--register-primary);
+            outline: none;
+        }
+
+        .register-btn {
+            width: 100%;
+            background: var(--register-primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--register-radius);
+            padding: 1.1rem 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .register-btn:hover {
+            background: var(--register-primary-hover);
+        }
+
+        .register-links {
+            margin-top: 1.7rem;
+            text-align: center;
+            font-size: 1rem;
+            color: #888;
+        }
+
+        .register-links a {
+            color: var(--register-link);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .register-links a:hover {
+            color: var(--register-link-hover);
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: var(--register-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(145deg, rgba(249, 74, 61, 0.1) 60%, rgba(255, 229, 7, 0.1)); min-height: 100vh;">
+    <div class="register-card">
+        <h2 class="register-title">Inscription</h2>
+        <form class="register-form" method="POST" action="{% url 'livrago:register' %}">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="error-message">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" placeholder="Votre nom d'utilisateur" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Adresse email</label>
+                <input type="email" id="email" name="email" placeholder="Votre email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Numéro de téléphone</label>
+                <input type="tel" id="phone" name="phone" placeholder="Votre numéro de téléphone" required>
+            </div>
+            <div class="form-group">
+                <label for="password1">Mot de passe</label>
+                <input type="password" id="password1" name="password1" placeholder="Mot de passe" required>
+            </div>
+            <div class="form-group">
+                <label for="password2">Confirmer le mot de passe</label>
+                <input type="password" id="password2" name="password2" placeholder="Confirmez le mot de passe" required>
+            </div>
+            <button type="submit" class="register-btn">S'inscrire</button>
+        </form>
+        <div class="register-links">
+            <p>Déjà inscrit ? <a href="{% url 'livrago:login' %}">Connectez-vous</a></p>
+        </div>
+    </div>
+        <div class="footer-bottom">
+            <div class="row container d-flex">
+                <p>Copyright © 2025 LivraGo</p>
+                <p>Votre partenaire de livraison de courses</p>
+            </div>
+        </div>
+</body>
+</html>
+<script>
+document.querySelector('.register-form').addEventListener('submit', function(e) {
+    const phone = document.getElementById('phone').value.trim();
+    const phoneRegex = /^\+?\d{8,15}$/;
+    if (!phoneRegex.test(phone)) {
+        e.preventDefault();
+        alert('Veuillez entrer un numéro de téléphone valide (8 à 15 chiffres, avec ou sans +).');
+        document.getElementById('phone').focus();
+    }
+});
+</script> 

@@ -1,0 +1,245 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png"/>
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css"/>
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}" />
+    <title>Accueil - LivraGo</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="navbar">
+        <div class="row d-flex container">
+          <a href="" class="logo d-flex">
+            <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+          </a>
+          <ul class="nav-list d-flex">
+            <a href="">Accueil</a>
+            <a href="">À propos</a>
+            <a href="{% url 'livrago:produit_list' %}">Produits</a>
+            <a href="">Catégories</a>
+            <a href="">Promotions</a>
+            <a href="">Contact</a>
+            <span class="close d-flex"><i class="bx bx-x"></i></span>
+          </ul>
+
+          <div class="col d-flex">
+            {% if user.is_authenticated and user.role == 'client' %}
+            <div class="user-menu">
+                <button class="user-menu-btn">
+                    <i class='bx bxs-user-circle'></i>
+                    <span>{{ user.username }}</span>
+                </button>
+                <div class="user-dropdown">
+                    <a href="{% url 'livrago:profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                    <a href="{% url 'livrago:logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{% url 'livrago:register' %}" class="btn" style="background:#fff;color:#f94a3d;border:2px solid #f94a3d;margin-left:10px;">S'inscrire</a>
+            <a href="{% url 'livrago:login' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+            {% endif %}
+          </div>
+          <div class="hamburger d-flex">
+            <i class="bx bx-menu"></i>
+          </div>
+        </div>
+      </nav>
+
+      <div class="home">
+        <div class="row container">
+          <div class="col">
+            <div class="faster">
+              Plus que Rapide
+              <div class="image d-flex">
+                <img src="{% static 'livrago/images/french-fries.svg' %}" alt="" />
+              </div>
+            </div>
+            <h1>
+                Faites vos courses <br />
+              <span class="color">en un clic.</span>
+            </h1>
+            <p>
+              Livraison de courses à domicile rapide et fiable. Votre partenaire de livraison de courses quotidiennes. 
+              Des produits frais livrés à votre porte. Votre compagnon de courses.
+            </p>
+            <a href="{% url 'livrago:produit_list' %}" class="btn">Découvrir nos Produits</a>
+          </div>
+          <div class="col">
+            <img src="{% static 'livrago/images/delivery-guy.svg' %}" alt="" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section services" id="services">
+      <div class="row container">
+        <div class="col">
+          <h2>Facile, Rapide, Fiable</h2>
+          <p>
+            Nous nous engageons à vous offrir le meilleur service de livraison de courses avec des produits frais 
+            et une livraison rapide à votre porte
+          </p>
+        </div>
+        <div class="col">
+          <div class="card">
+            <img src="{% static 'livrago/images/meat-icon.svg' %}" alt="" />
+            <h3>
+              Choisissez <br />
+              vos produits <br />
+              préférés
+            </h3>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <img src="{% static 'livrago/images/delivery-icon.svg' %}" alt="" />
+            <h3>
+              Livraison <br />
+              à domicile <br />
+              rapide
+            </h3>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <img src="{% static 'livrago/images/phone-icon.svg' %}" alt="" />
+            <h3>
+              Plus de <br />
+              400+ Avis <br />
+              positifs
+            </h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <div class="row container">
+        <div class="col">
+          <img src="{% static 'livrago/images/delivery-guy-2.svg' %}" alt="" />
+        </div>
+        <div class="col">
+          <h2>Découvrez nos Avantages</h2>
+          <p>
+            Chez LivraGo, nous nous engageons à vous offrir le meilleur service de livraison de courses 
+            avec une attention particulière à la qualité et à la rapidité.
+          </p>
+          <div class="d-grid">
+            <div class="card">
+              <img src="{% static 'livrago/images/car-icon.svg' %}" alt="" />
+              <h4>Livraison Rapide</h4>
+              <span>Livraison en moins de 45 minutes</span>
+            </div>
+            <div class="card">
+              <img src="{% static 'livrago/images/dollar-icon.svg' %}" alt="" />
+              <h4>Retour & Remboursement</h4>
+              <span>Garantie satisfait ou remboursé</span>
+            </div>
+            <div class="card">
+              <img src="{% static 'livrago/images/security-icon.svg' %}" alt="" />
+              <h4>Paiement Sécurisé</h4>
+              <span>100% Paiement Sécurisé</span>
+            </div>
+            <div class="card">
+              <img src="{% static 'livrago/images/time-icon.svg' %}" alt="" />
+              <h4>Support Qualité</h4>
+              <span>Disponible 24h/24 et 7j/7</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section app">
+      <div class="row container">
+        <div class="col">
+          <div class="circle">
+            <div class="inner-circle"></div>
+            <img src="{% static 'livrago/images/mobile.png' %}" alt="" />
+          </div>
+        </div>
+        <div class="col">
+          <h2>
+            Ne manquez plus rien ! Téléchargez notre Application Mobile pour Commander vos Courses
+          </h2>
+          <p>
+            Notre application mobile vous permet de commander vos courses facilement et de suivre 
+            votre livraison en temps réel.
+          </p>
+          <div class="d-flex">
+            <img src="{% static 'livrago/images/app-store.png' %}" alt="" />
+            <img src="{% static 'livrago/images/google-play.png' %}" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="row container">
+        <div class="col">
+          <div class="logo d-flex">
+                <img src="{% static 'livrago/images/logo.png' %}" alt="logo" />
+          </div>
+          <p>
+            LivraGo est votre service de livraison de courses à domicile, offrant une large sélection 
+            de produits frais et de qualité directement livrés chez vous.
+          </p>
+          <div class="icons d-flex">
+            <div class="icon d-flex">
+              <i class="bx bxl-facebook"></i>
+            </div>
+            <div class="icon d-flex"><i class="bx bxl-twitter"></i></div>
+            <div class="icon d-flex"><i class="bx bxl-instagram"></i></div>
+            <div class="icon d-flex"><i class="bx bxl-tiktok"></i></div>
+          </div>
+        </div>
+        <div class="col">
+          <div>
+            <h4>LivraGo</h4>
+            <a href="">À propos de nous</a>
+            <a href="">Blog</a>
+            <a href="">Tous les Produits</a>
+            <a href="">Carte des Locations</a>
+          </div>
+          <div>
+            <h4>Services</h4>
+            <a href="">Suivi de commande</a>
+            <a href="">Liste de souhaits</a>
+            <a href="">Mon compte</a>
+            <a href="">Conditions d'utilisation</a>
+          </div>
+          <div>
+            <h4>Support</h4>
+            <a href="">FAQ</a>
+            <a href="">Politique de confidentialité</a>
+            <a href="{% url 'livrago:livreur' %}">Nous rejoindre</a>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <a href="">WhatsApp</a>
+            <a href="">Support 24/7</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <div class="footer-bottom">
+      <div class="row container d-flex">
+        <p>Copyright © 2025 LivraGo</p>
+        <p>Votre partenaire de livraison de courses</p>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script src="{% static 'livrago/js/products.js' %}"></script>
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script src="{% static 'livrago/js/auth.js' %}"></script>
+    <script src="{% static 'livrago/js/user-menu.js' %}"></script>
+  </body>
+</html>

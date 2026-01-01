@@ -1,0 +1,114 @@
+{% extends 'adminpage/base.html' %}
+{% load static %}
+
+{% block title %}Détails de la Livraison{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Détails de la Livraison</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'livraisons_list' %}">Livraisons</a></li>
+        <li class="breadcrumb-item active">Détails</li>
+    </ol>
+
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Informations de la Livraison
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h5>Statut actuel</h5>
+                        <span class="badge {% if livraison.statut == 'Livree' %}bg-success
+                                       {% elif livraison.statut == 'EnCours' %}bg-primary
+                                       {% elif livraison.statut == 'Echouee' %}bg-danger
+                                       {% else %}bg-warning{% endif %} fs-6">
+                            {{ livraison.statut }}
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Adresse de livraison</h5>
+                        <p>{{ livraison.adresse_livraison }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Livreur assigné</h5>
+                        {% if livraison.livreur %}
+                            <p>{{ livraison.livreur.username }}</p>
+                        {% else %}
+                            <p class="text-muted">Aucun livreur assigné</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Date de livraison</h5>
+                        <p>{{ livraison.date_livraison|default:"En attente" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-cog me-1"></i>
+                    Actions
+                </div>
+                <div class="card-body">
+                    {% if not livraison.livreur %}
+                    <form method="post" action="{% url 'assigner_livreur' livraison.id %}" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="livreur" class="form-label">Assigner un livreur</label>
+                            <select name="livreur" id="livreur" class="form-select" required>
+                                <option value="">Sélectionner un livreur</option>
+                                {% for livreur in livreurs %}
+                                <option value="{{ livreur.id }}">{{ livreur.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Assigner
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'update_livraison_status' livraison.id %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="statut" class="form-label">Mettre à jour le statut</label>
+                            <select name="statut" id="statut" class="form-select" required>
+                                <option value="EnCours" {% if livraison.statut == 'EnCours' %}selected{% endif %}>En cours</option>
+                                <option value="Livree" {% if livraison.statut == 'Livree' %}selected{% endif %}>Livrée</option>
+                                <option value="Echouee" {% if livraison.statut == 'Echouee' %}selected{% endif %}>Échouée</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-sync"></i> Mettre à jour
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-shopping-cart me-1"></i>
+                    Détails de la Commande
+                </div>
+                <div class="card-body">
+                    <h5>Commande #{{ livraison.commande.id }}</h5>
+                    <p><strong>Date de commande:</strong> {{ livraison.commande.date_commande }}</p>
+                    <p><strong>Montant total:</strong> {{ livraison.commande.montant_total }} MAD</p>
+                    <a href="{% url 'commande_detail' livraison.commande.id %}" class="btn btn-info">
+                        <i class="fas fa-eye"></i> Voir la commande
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,643 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livraisons - LivraGo Livreur</title>
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <script src="{% static 'livrago/js/session-manager.js' %}"></script>
+    <style>
+        .livraisons-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .section-divider {
+            height: 2px;
+            background: var(--grey-color);
+            margin: 3rem 0;
+        }
+        .section-title {
+            font-size: 2rem;
+            color: var(--black-color);
+            margin-bottom: 2rem;
+        }
+        .livraison-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 1.5rem;
+        }
+        .livraison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .livraison-info h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        .livraison-info p {
+            color: var(--default-color);
+            font-size: 1.4rem;
+            margin: 0.3rem 0;
+        }
+        .livraison-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-accept {
+            background: #28a745;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+        }
+        .btn-decline {
+            background: #dc3545;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+        }
+        .btn-accept:hover {
+            background: #218838;
+        }
+        .btn-decline:hover {
+            background: #c82333;
+        }
+        .livraison-status {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .status-encours {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-terminee {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-enattente {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-affecte {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        .no-livraisons {
+            text-align: center;
+            padding: 3rem;
+            color: var(--default-color);
+        }
+        .no-livraisons i {
+            font-size: 4rem;
+            color: var(--grey-color);
+            margin-bottom: 1rem;
+        }
+        .no-livraisons p {
+            font-size: 1.6rem;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-right: 2rem;
+            flex: 1;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--black-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        .nav-link:hover {
+            background: rgba(249, 74, 61, 0.1);
+            color: var(--primary-color);
+        }
+        .nav-link i {
+            font-size: 1.4rem;
+        }
+        .nav-link span {
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+        .navbar .row {
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .col {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .livraisons-container {
+                padding: 0 1rem;
+            }
+            .livraison-card {
+                grid-template-columns: 1fr;
+            }
+            .livraison-status {
+                justify-self: start;
+            }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                margin-right: 0;
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .nav-link {
+                width: 100%;
+                padding: 1rem;
+                justify-content: flex-start;
+            }
+            .navbar .col {
+                gap: 1rem;
+            }
+        }
+        .availability-toggle {
+            margin-left: 2rem;
+        }
+        .availability-form {
+            margin: 0;
+        }
+        .btn-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.8rem;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #dc3545;
+            color: white;
+        }
+        .btn-toggle.active {
+            background: #28a745;
+        }
+        .btn-toggle.delivering {
+            background: #ffc107;
+            color: #000;
+            cursor: not-allowed;
+        }
+        .btn-toggle i {
+            font-size: 1.6rem;
+        }
+        .btn-toggle:hover {
+            opacity: 0.9;
+        }
+        .btn-toggle.delivering:hover {
+            opacity: 1;
+        }
+        /* Styles pour la popup personnalisée */
+        .custom-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: popupFadeIn 0.3s ease;
+        }
+
+        @keyframes popupFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-popup-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .custom-popup-message {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .custom-popup-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .custom-popup-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .custom-popup-btn-cancel {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .custom-popup-btn-cancel:hover {
+            background: #e5e5e5;
+        }
+
+        .custom-popup-btn-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .custom-popup-btn-confirm:hover {
+            background: var(--red-color-1);
+        }
+    </style>
+</head>
+<body>
+    <div id="livraison-popup" class="custom-popup-overlay">
+        <div class="custom-popup">
+            <div class="custom-popup-title">Livraison acceptée !</div>
+            <div class="custom-popup-message">
+                Pour suivre et commencer votre livraison, veuillez utiliser l'application mobile LivraGo.
+                Vous y trouverez toutes les informations nécessaires et pourrez marquer la livraison comme terminée une fois arrivé à destination.
+            </div>
+            <div class="custom-popup-buttons">
+                <button class="custom-popup-btn custom-popup-btn-confirm" onclick="this.closest('.custom-popup-overlay').style.display='none'">Compris</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="show-popup" value="{% if messages %}{% for message in messages %}{% if message.tags == 'success' and 'acceptée' in message.message %}true{% endif %}{% endfor %}{% endif %}">
+
+    <header class="header">
+        <nav class="navbar">
+            <div class="row d-flex container">
+                <a href="{% url 'livrago:livreur_home' %}" class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+                </a>
+
+                <div class="col d-flex">
+                    {% if user.is_authenticated and user.role == 'livreur' %}
+                        <div class="nav-links d-flex">
+                            <a href="{% url 'livrago:livreur_dashboard' %}" class="nav-link">
+                                <i class='bx bx-home-alt'></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="{% url 'livrago:livreur_livraisons' %}" class="nav-link">
+                                <i class='bx bx-package'></i>
+                                <span>Livraisons</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-wallet'></i>
+                                <span>Gains</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-map'></i>
+                                <span>Zones</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-help-circle'></i>
+                                <span>Aide</span>
+                            </a>
+                        </div>
+                        <div class="user-menu">
+                            <button class="user-menu-btn">
+                                <i class='bx bxs-user-circle'></i>
+                                <span>{{ user.username }}</span>
+                                <i class='bx bx-chevron-right'></i>
+                            </button>
+                            <div class="user-dropdown">
+                                <a href="{% url 'livrago:livreur_profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                                <a href="{% url 'livrago:logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'livrago:livreur_login' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+                    {% endif %}
+                </div>
+
+                <div class="hamburger d-flex">
+                    <i class="bx bx-menu"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="livraisons-container">
+        <div class="availability-toggle" style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
+            <form id="availability-form" method="POST" action="{% url 'livrago:toggle_availability' %}" class="availability-form">
+                {% csrf_token %}
+                <button id="availability-btn" type="submit" class="btn-toggle 
+                    {% if livraison_en_cours %}delivering
+                    {% elif user.is_available %}active{% endif %}"
+                    {% if livraison_en_cours %}disabled{% endif %}>
+                    <i id="availability-icon" class='bx 
+                        {% if livraison_en_cours %}bx-package
+                        {% elif user.is_available %}bx-check-circle
+                        {% else %}bx-x-circle{% endif %}'></i>
+                    <span id="availability-label">
+                        {% if livraison_en_cours %}En livraison
+                        {% elif user.is_available %}Disponible
+                        {% else %}Indisponible{% endif %}
+                    </span>
+                </button>
+            </form>
+        </div>
+
+        <section class="nouvelles-propositions">
+            <h2 class="section-title">
+                {% if livraison_actuelle %}Livraison en cours{% else %}Nouvelles Propositions{% endif %}
+            </h2>
+            
+            {% if livraison_actuelle %}
+                <div class="livraison-card">
+                    <div class="livraison-header">
+                        <div class="livraison-info">
+                            <h3>Commande #{{ livraison_actuelle.commande.numero_commande }}</h3>
+                            <p><i class='bx bx-map'></i> {{ livraison_actuelle.commande.adresse_livraison }}</p>
+                            <p><i class='bx bx-time'></i> {{ livraison_actuelle.commande.date_livraison|date:"d/m/Y H:i" }}</p>
+                            <p><i class='bx bx-money'></i> {{ livraison_actuelle.commande.montant_total }} MAD</p>
+                        </div>
+                        <div class="livraison-actions">
+                            <form method="POST" action="{% url 'livrago:marquer_livree' livraison_actuelle.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-accept">
+                                    <i class='bx bx-check'></i> Marquer comme livrée
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% elif not user.is_available %}
+                <div class="no-livraisons">
+                    <i class='bx bx-x-circle'></i>
+                    <p>Vous devez être disponible pour voir les nouvelles propositions de livraison</p>
+                </div>
+            {% elif nouvelles_livraisons %}
+                {% for livraison in nouvelles_livraisons %}
+                    <div class="livraison-card">
+                        <div class="livraison-header">
+                            <div class="livraison-info">
+                                <h3>Commande #{{ livraison.commande.numero_commande }}</h3>
+                                <p><i class='bx bx-map'></i> {{ livraison.commande.adresse_livraison }}</p>
+                                <p><i class='bx bx-time'></i> {{ livraison.commande.date_livraison|date:"d/m/Y H:i" }}</p>
+                                <p><i class='bx bx-money'></i> {{ livraison.commande.montant_total }} MAD</p>
+                            </div>
+                            <div class="livraison-actions">
+                                <form method="POST" action="{% url 'livrago:accepter_livraison' livraison.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-accept">
+                                        <i class='bx bx-check'></i> Accepter
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'livrago:decliner_livraison' livraison.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-decline">
+                                        <i class='bx bx-x'></i> Décliner
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-livraisons">
+                    <i class='bx bx-package'></i>
+                    <p>Aucune nouvelle proposition de livraison</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <div class="section-divider"></div>
+
+        <section class="historique-livraisons">
+            <h2 class="section-title">Historique des Livraisons</h2>
+            {% if livraisons %}
+                {% for livraison in livraisons %}
+                    <div class="livraison-card">
+                        <div class="livraison-header">
+                            <div class="livraison-info">
+                                <h3>Commande #{{ livraison.commande.numero_commande }}</h3>
+                                <p><i class='bx bx-map'></i> {{ livraison.adresse_livraison }}</p>
+                                <p><i class='bx bx-time'></i> {{ livraison.date_livraison|date:"d/m/Y H:i" }}</p>
+                                <p><i class='bx bx-money'></i> {{ livraison.commande.montant_total }} MAD</p>
+                            </div>
+                            <div class="livraison-status status-terminee">
+                                Livrée
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-livraisons">
+                    <i class='bx bx-package'></i>
+                    <p>Aucune livraison dans l'historique</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuBtn = document.querySelector('.user-menu-btn');
+            const userDropdown = document.querySelector('.user-dropdown');
+            const hamburger = document.querySelector('.hamburger');
+            const navLinks = document.querySelector('.nav-links');
+
+            if (userMenuBtn && userDropdown) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('show');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            if (hamburger && navLinks) {
+                hamburger.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+                        navLinks.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('availability-form');
+        const btn = document.getElementById('availability-btn');
+        const icon = document.getElementById('availability-icon');
+        const label = document.getElementById('availability-label');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // si livreur = en livraison, pas de changement de status
+                if (btn.classList.contains('delivering')) {
+                    return;
+                }
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    window.location.reload();
+                });
+            });
+        }
+    });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        //Gestion refus de livraisons, bouclage des propositons
+        const forms = document.querySelectorAll('form[action*="decliner"]');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const livraisonCard = this.closest('.livraison-card');
+                
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        livraisonCard.querySelector('h3').textContent = `Commande #${data.livraison.numero_commande}`;
+                        livraisonCard.querySelector('.livraison-info p:nth-child(2)').innerHTML = `<i class='bx bx-map'></i> ${data.livraison.adresse}`;
+                        livraisonCard.querySelector('.livraison-info p:nth-child(3)').innerHTML = `<i class='bx bx-time'></i> ${data.livraison.date || 'Non spécifiée'}`;
+                        livraisonCard.querySelector('.livraison-info p:nth-child(4)').innerHTML = `<i class='bx bx-money'></i> ${data.livraison.montant} MAD`;
+                        
+                        const actions = livraisonCard.querySelector('.livraison-actions');
+                        actions.innerHTML = `
+                            <form method="POST" action="/livreur/livraison/${data.livraison.id}/accepter/">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-accept">
+                                    <i class='bx bx-check'></i> Accepter
+                                </button>
+                            </form>
+                            <form method="POST" action="/livreur/livraison/${data.livraison.id}/decliner/">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-decline">
+                                    <i class='bx bx-x'></i> Décliner
+                                </button>
+                            </form>
+                        `;
+                        
+                        const newForms = livraisonCard.querySelectorAll('form[action*="decliner"]');
+                        newForms.forEach(newForm => {
+                            newForm.addEventListener('submit', arguments.callee);
+                        });
+                    } else {
+                        livraisonCard.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            SessionManager.init('livreur');
+            
+            const popup = document.getElementById('livraison-popup');
+            const showPopup = document.getElementById('show-popup').value === 'true';
+            const closeBtn = document.querySelector('.popup-close');
+            
+            if (showPopup) {
+                popup.style.display = 'flex';
+            }
+            
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    popup.style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

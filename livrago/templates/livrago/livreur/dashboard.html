@@ -1,0 +1,475 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+
+    <title>Tableau de Bord - LivraGo Livreur</title>
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <script src="{% static 'livrago/js/session-manager.js' %}"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+        .dashboard-title {
+            font-size: 2.4rem;
+            color: var(--black-color);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+        .stat-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        .stat-value {
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: var(--black-color);
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: var(--default-color);
+            font-size: 1.4rem;
+        }
+        .livraisons-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--box-shadow);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 2rem;
+            color: var(--black-color);
+        }
+        .livraisons-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        .livraison-card {
+            background: var(--grey-color-1);
+            padding: 1.5rem;
+            border-radius: 0.8rem;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .livraison-info h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        .livraison-info p {
+            color: var(--default-color);
+            font-size: 1.4rem;
+            margin: 0.3rem 0;
+        }
+        .livraison-status {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .status-encours {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-terminee {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-enattente {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .no-livraisons {
+            text-align: center;
+            padding: 3rem;
+            color: var(--default-color);
+        }
+        .no-livraisons i {
+            font-size: 4rem;
+            color: var(--grey-color);
+            margin-bottom: 1rem;
+        }
+        .no-livraisons p {
+            font-size: 1.6rem;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-right: 2rem;
+            flex: 1;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--black-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        .nav-link:hover {
+            background: rgba(249, 74, 61, 0.1);
+            color: var(--primary-color);
+        }
+        .nav-link i {
+            font-size: 1.4rem;
+        }
+        .nav-link span {
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+        .navbar .row {
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar .col {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 0 1rem;
+            }
+            .livraison-card {
+                grid-template-columns: 1fr;
+            }
+            .livraison-status {
+                justify-self: start;
+            }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                margin-right: 0;
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .nav-link {
+                width: 100%;
+                padding: 1rem;
+                justify-content: flex-start;
+            }
+            .navbar .col {
+                gap: 1rem;
+            }
+        }
+        .availability-toggle {
+            margin-left: 2rem;
+        }
+        .availability-form {
+            margin: 0;
+        }
+        .btn-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.8rem;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #dc3545;
+            color: white;
+        }
+        .btn-toggle.active {
+            background: #28a745;
+        }
+        .btn-toggle i {
+            font-size: 1.6rem;
+        }
+        .btn-toggle:hover {
+            opacity: 0.9;
+        }
+
+         .custom-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: popupFadeIn 0.3s ease;
+        }
+
+        @keyframes popupFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-popup-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .custom-popup-message {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .custom-popup-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .custom-popup-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .custom-popup-btn-cancel {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .custom-popup-btn-cancel:hover {
+            background: #e5e5e5;
+        }
+
+        .custom-popup-btn-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .custom-popup-btn-confirm:hover {
+            background: var(--red-color-1);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="row d-flex container">
+                <a href="{% url 'livrago:livreur_home' %}" class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+                </a>
+
+                <div class="col d-flex">
+                    {% if user.is_authenticated and user.role == 'livreur' %}
+                        <div class="nav-links d-flex">
+                            <a href="{% url 'livrago:livreur_dashboard' %}" class="nav-link">
+                                <i class='bx bx-home-alt'></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="{% url 'livrago:livreur_livraisons' %}" class="nav-link">
+                                <i class='bx bx-package'></i>
+                                <span>Livraisons</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-wallet'></i>
+                                <span>Gains</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-map'></i>
+                                <span>Zones</span>
+                            </a>
+                            <a href="#" class="nav-link">
+                                <i class='bx bx-help-circle'></i>
+                                <span>Aide</span>
+                            </a>
+                        </div>
+                        <div class="user-menu">
+                            <button class="user-menu-btn">
+                                <i class='bx bxs-user-circle'></i>
+                                <span>{{ user.username }}</span>
+                                <i class='bx bx-chevron-right'></i>
+                            </button>
+                            <div class="user-dropdown">
+                                <a href="{% url 'livrago:livreur_profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                                <a href="{% url 'livrago:logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'livrago:livreur_login' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+                    {% endif %}
+                </div>
+
+                <div class="hamburger d-flex">
+                    <i class="bx bx-menu"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Tableau de Bord</h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class='bx bx-package stat-icon'></i>
+                <div class="stat-value">{{ livraisons.count }}</div>
+                <div class="stat-label">Total des Livraisons</div>
+            </div>
+            <div class="stat-card">
+                <i class='bx bx-loader-alt stat-icon'></i>
+                <div class="stat-value">{{ livraisons_en_cours.count }}</div>
+                <div class="stat-label">Livraisons en Cours</div>
+            </div>
+            <div class="stat-card">
+                <i class='bx bx-check-circle stat-icon'></i>
+                <div class="stat-value">{{ livraisons_terminees.count }}</div>
+                <div class="stat-label">Livraisons Terminées</div>
+            </div>
+        </div>
+
+        <div class="livraisons-section">
+            <div class="section-header">
+                <h2 class="section-title">Mes Livraisons</h2>
+            </div>
+
+            {% if livraisons %}
+                <div class="livraisons-list">
+                    {% for livraison in livraisons %}
+                        <div class="livraison-card">
+                            <div class="livraison-info">
+                                <h3>Commande #{{ livraison.commande.numero_commande }}</h3>
+                                <p><i class='bx bx-map'></i> {{ livraison.commande.adresse_livraison }}</p>
+                                <p><i class='bx bx-time'></i> {{ livraison.commande.date_livraison|date:"d/m/Y H:i" }}</p>
+                            </div>
+                            <div class="livraison-status 
+                                {% if livraison.statut == 'EnCours' %}status-encours
+                                {% elif livraison.statut == 'Livree' %}status-terminee
+                                {% else %}status-enattente{% endif %}">
+                                {{ livraison.statut }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-livraisons">
+                    <i class='bx bx-package'></i>
+                    <p>Aucune livraison pour le moment</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuBtn = document.querySelector('.user-menu-btn');
+            const userDropdown = document.querySelector('.user-dropdown');
+            const hamburger = document.querySelector('.hamburger');
+            const navLinks = document.querySelector('.nav-links');
+
+            if (userMenuBtn && userDropdown) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('show');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            if (hamburger && navLinks) {
+                hamburger.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+                        navLinks.classList.remove('active');
+                    }
+                });
+            }
+
+            SessionManager.init('livreur');
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,643 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Commandes - LivraGo</title>
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <script src="{% static 'livrago/js/session-manager.js' %}"></script>
+    <style>
+        body {
+            background: linear-gradient(120deg, #fff6f3 0%, #fffbe6 100%);
+            min-height: 100vh;
+            font-family: 'Poppins', Arial, sans-serif;
+        }
+        .orders-main {
+            max-width: 900px;
+            margin: 4rem auto 0 auto;
+            padding: 0 1.5rem 3rem 1.5rem;
+        }
+        .orders-card {
+            background: #fff;
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.07);
+            padding: 2.5rem 2rem 2rem 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .orders-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .orders-header i {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+        }
+        .orders-header h1 {
+            font-size: 2.1rem;
+            font-weight: 600;
+            color: #222;
+            margin: 0;
+        }
+        .order-block {
+            border: 1px solid #f3f3f3;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px 0 rgba(0,0,0,0.03);
+            background: #fff;
+        }
+        .order-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.5rem 1.2rem 1.5rem;
+            border-bottom: 1px solid #f3f3f3;
+            cursor: pointer;
+            user-select: none;
+        }
+        .order-block-header h2 {
+            font-size: 1.1rem;
+            color: #222;
+            margin: 0;
+            font-weight: 500;
+        }
+        .order-block-header .order-date {
+            color: #888;
+            font-size: 0.95rem;
+        }
+        .order-status-badge {
+            padding: 0.35rem 1.1rem;
+            border-radius: 1.2rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            background: #fff6f3;
+            color: var(--primary-color);
+            border: 1px solid #ffe0d6;
+        }
+        .order-status-badge.annulee {
+            background: #fff0f0;
+            color: #e74c3c;
+            border: 1px solid #ffe0e0;
+        }
+        .cancel-btn {
+            background: #ffcbcb;
+            color: #ff0000;
+            border: 1px solid #ffb3b3;
+            padding: 0.5rem 1.2rem;
+            border-radius: 0.8rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 1rem;
+        }
+        .cancel-btn:hover {
+            background: #ff0000;
+            color: #fff;
+        }
+        .confirmation-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .confirmation-popup.active {
+            display: flex;
+        }
+        .popup-content {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 1.2rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+        }
+        .popup-content h3 {
+            margin: 0 0 1rem 0;
+            color: #222;
+            font-size: 1.3rem;
+        }
+        .popup-content p {
+            margin: 0 0 1.5rem 0;
+            color: #666;
+        }
+        .popup-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .popup-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.8rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .popup-btn.cancel {
+            background: #f8f8f8;
+            color: #666;
+            border: 1px solid #eee;
+        }
+        .popup-btn.cancel:hover {
+            background: #eee;
+        }
+        .popup-btn.confirm {
+            background: #e74c3c;
+            color: #fff;
+            border: 1px solid #e74c3c;
+        }
+        .popup-btn.confirm:hover {
+            background: #c0392b;
+        }
+        .chevron {
+            font-size: 1.7rem;
+            color: #bbb;
+            margin-left: 1.2rem;
+            transition: transform 0.3s;
+        }
+        .chevron.open {
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+        .order-details {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        .order-details.open {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .order-items-list {
+            padding: 1.2rem 1.5rem 0.5rem 1.5rem;
+        }
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 0.7rem;
+            border: 1px solid #f3f3f3;
+            background: #fafafa;
+        }
+        .item-details h4 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: #222;
+            font-weight: 500;
+        }
+        .item-details p {
+            margin: 0.2rem 0 0 0;
+            color: #888;
+            font-size: 0.97rem;
+        }
+        .item-price {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.05rem;
+        }
+        .order-summary {
+            padding: 1.2rem 1.5rem 0.5rem 1.5rem;
+            border-top: 1px solid #f3f3f3;
+            display: flex;
+            justify-content: flex-end;
+            gap: 2.5rem;
+        }
+        .summary-row {
+            color: #222;
+            font-size: 1.05rem;
+        }
+        .summary-row span:last-child {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .delivery-info {
+            padding: 1.2rem 1.5rem 1.2rem 1.5rem;
+            background: #fff9f3;
+            border-top: 1px solid #f3f3f3;
+            border-radius: 0 0 1rem 1rem;
+            color: #444;
+            font-size: 0.98rem;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        .pagination a, .pagination span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2.5rem;
+            height: 2.5rem;
+            padding: 0 0.5rem;
+            border-radius: 0.8rem;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .pagination a {
+            color: #666;
+            background: #fff;
+            border: 1px solid #f3f3f3;
+        }
+        .pagination a:hover {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+        .pagination .current {
+            background: var(--primary-color);
+            color: #fff;
+            border: 1px solid var(--primary-color);
+        }
+        .pagination .disabled {
+            color: #ccc;
+            pointer-events: none;
+        }
+        .no-orders {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #fff;
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 24px 0 rgba(0,0,0,0.07);
+            border: 1px solid #f3f3f3;
+        }
+        .no-orders i {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        .no-orders h2 {
+            margin: 0 0 1rem;
+            color: #222;
+            font-size: 1.3rem;
+        }
+        .no-orders p {
+            margin: 0 0 2rem;
+            color: #888;
+        }
+        .btn-shop {
+            display: inline-block;
+            padding: 0.9rem 2rem;
+            background: var(--primary-color);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 1.05rem;
+            box-shadow: 0 2px 8px 0 rgba(249,74,61,0.07);
+        }
+        .btn-shop:hover {
+            background: #e74c3c;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--primary-color);
+            margin-bottom: 2.5rem;
+            font-size: 1.7rem;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        .back-link:hover {
+            transform: translateX(-3px);
+        }
+        .back-link i {
+            margin-right: 0.5rem;
+            font-size: 1.5rem;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            color: #222;
+            margin: 2rem 0 1.5rem 0;
+            font-weight: 600;
+        }
+        .section-divider {
+            border: none;
+            height: 1px;
+            background: #f3f3f3;
+            margin: 2.5rem 0;
+        }
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        @media (max-width: 600px) {
+            .orders-main {
+                padding: 0 0.2rem 2rem 0.2rem;
+            }
+            .orders-card {
+                padding: 1.2rem 0.5rem 1.2rem 0.5rem;
+            }
+            .order-block-header, .order-items-list, .order-summary, .delivery-info {
+                padding-left: 0.7rem;
+                padding-right: 0.7rem;
+            }
+        }
+        /* Styles pour la popup personnalisée */
+        .custom-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: popupFadeIn 0.3s ease;
+        }
+
+        @keyframes popupFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-popup-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .custom-popup-message {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .custom-popup-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .custom-popup-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .custom-popup-btn-cancel {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .custom-popup-btn-cancel:hover {
+            background: #e5e5e5;
+        }
+
+        .custom-popup-btn-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .custom-popup-btn-confirm:hover {
+            background: var(--red-color-1);
+        }
+    </style>
+</head>
+<body>
+    <div class="orders-main">
+        <div class="orders-card">
+            <a href="{% url 'livrago:profile' %}" class="back-link">
+                <i class='bx bx-arrow-back'></i>
+                Retour au profil
+            </a>
+            <div class="orders-header">
+                <i class='bx bx-package'></i>
+                <h2 style="font-weight: 700; font-size: 2.4rem;">Mes Commandes</h2>
+            </div>
+            {% if commandes_en_cours or commandes_historiques %}
+                {% if commandes_en_cours %}
+                    <h3 class="section-title">Commandes en cours</h3>
+                    <p class="section-subtitle">Suivez l'état de vos commandes en cours de préparation ou en livraison</p>
+                    {% for details in commandes_en_cours %}
+                        <div class="order-block">
+                            <div class="order-block-header" onclick="toggleOrderDetail(this)">
+                                <div>
+                                    <h2>Commande #{{ details.commande.numero_commande }}</h2>
+                                    <span class="order-date">Passée le {{ details.commande.date_commande|date:"d/m/Y à H:i" }}</span>
+                                </div>
+                                <span class="order-status-badge {% if details.commande.statut == 'Annulée' %}annulee{% endif %}">{{ details.commande.statut }}</span>
+                                {% if details.commande.statut == 'En préparation' %}
+                                    <button class="cancel-btn" onclick="showConfirmationPopup('{{ details.commande.numero_commande }}')">
+                                        <i class='bx bx-x'></i> Annuler la commande
+                                    </button>
+                                {% endif %}
+                                <i class='bx bx-chevron-right chevron'></i>
+                            </div>
+                            <div class="order-details">
+                                <div class="order-items-list">
+                                    {% for ligne in details.lignes %}
+                                        <div class="order-item">
+                                            {% if ligne.produit.image %}
+                                                <img src="{{ ligne.produit.image.url }}" alt="{{ ligne.produit.nom }}" class="item-image">
+                                            {% else %}
+                                                <img src="{% static 'livrago/images/no-image.png' %}" alt="{{ ligne.produit.nom }}" class="item-image">
+                                            {% endif %}
+                                            <div class="item-details">
+                                                <h4>{{ ligne.produit.nom }}</h4>
+                                                <p>Quantité : {{ ligne.quantite }}</p>
+                                            </div>
+                                            <div class="item-price">
+                                                {{ ligne.produit.prix|floatformat:2 }} MAD
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="order-summary">
+                                    <div class="summary-row">
+                                        <span>Total (dont les frais)</span>
+                                        <span>{{ details.commande.montant_total|floatformat:2 }} MAD</span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span>Paiement</span>
+                                        <span>{{ details.commande.paiement_statut }}</span>
+                                    </div>
+                                </div>
+                                {% if details.livraison %}
+                                    <div class="delivery-info">
+                                        <div><strong>Adresse :</strong> {{ details.livraison.commande.adresse_livraison }}</div>
+                                        {% if details.livraison.commande.date_livraison %}
+                                            <div><strong>Date de livraison :</strong> {{ details.livraison.commande.date_livraison|date:"d/m/Y H:i" }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <hr class="section-divider">
+                {% endif %}
+                <h3 class="section-title">Historique des commandes</h3>
+                <p class="section-subtitle">Consultez vos commandes passées</p>
+                {% if commandes_historiques %}
+                    {% for details in commandes_historiques %}
+                        <div class="order-block">
+                            <div class="order-block-header" onclick="toggleOrderDetail(this)">
+                                <div>
+                                    <h2>Commande #{{ details.commande.numero_commande }}</h2>
+                                    <span class="order-date">Passée le {{ details.commande.date_commande|date:"d/m/Y à H:i" }}</span>
+                                </div>
+                                <span class="order-status-badge {% if details.commande.statut == 'Annulée' %}Annulée{% endif %}">{{ details.commande.statut }}</span>
+                                <i class='bx bx-chevron-right chevron'></i>
+                            </div>
+                            <div class="order-details">
+                                <div class="order-items-list">
+                                    {% for ligne in details.lignes %}
+                                        <div class="order-item">
+                                            {% if ligne.produit.image %}
+                                                <img src="{{ ligne.produit.image.url }}" alt="{{ ligne.produit.nom }}" class="item-image">
+                                            {% else %}
+                                                <img src="{% static 'livrago/images/no-image.png' %}" alt="{{ ligne.produit.nom }}" class="item-image">
+                                            {% endif %}
+                                            <div class="item-details">
+                                                <h4>{{ ligne.produit.nom }}</h4>
+                                                <p>Quantité : {{ ligne.quantite }}</p>
+                                            </div>
+                                            <div class="item-price">
+                                                {{ ligne.produit.prix|floatformat:2 }} MAD
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="order-summary">
+                                    <div class="summary-row">
+                                        <span>Total</span>
+                                        <span>{{ details.commande.montant_total|floatformat:2 }} MAD</span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span>Paiement</span>
+                                        <span>{{ details.commande.paiement_statut }}</span>
+                                    </div>
+                                </div>
+                                {% if details.livraison %}
+                                    <div class="delivery-info">
+                                        <div><strong>Adresse :</strong> {{ details.livraison.commande.adresse_livraison }}</div>
+                                        {% if details.livraison.commande.date_livraison %}
+                                            <div><strong>Date de livraison :</strong> {{ details.livraison.commande.date_livraison|date:"d/m/Y H:i" }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-orders" style="text-align: center; padding: 2rem 0;">
+                        <i class='bx bx-history' style="font-size: 3.5rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                        <p style="color: #888; font-size: 1.1rem;">Vous n'avez pas encore de commandes dans votre historique.</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="no-orders">
+                    <i class='bx bx-package'></i>
+                    <h2>Vous n'avez pas encore de commandes</h2>
+                    <p>Commencez vos achats pour voir vos commandes ici.</p>
+                    <a href="{% url 'livrago:produit_list' %}" class="btn-shop">Voir les produits</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="confirmation-popup" id="confirmationPopup">
+        <div class="popup-content">
+            <h3>Confirmer l'annulation</h3>
+            <p>Êtes-vous sûr de vouloir annuler cette commande ? Cette action est irréversible.</p>
+            <div class="popup-buttons">
+                <button class="popup-btn cancel" onclick="hideConfirmationPopup()">Non, garder</button>
+                <button class="popup-btn confirm" onclick="confirmCancellation()">Oui, annuler</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentOrderNumber = null;
+
+        function showConfirmationPopup(orderNumber) {
+            currentOrderNumber = orderNumber;
+            document.getElementById('confirmationPopup').classList.add('active');
+        }
+
+        function hideConfirmationPopup() {
+            document.getElementById('confirmationPopup').classList.remove('active');
+            currentOrderNumber = null;
+        }
+
+        function confirmCancellation() {
+            if (currentOrderNumber) {
+                window.location.href = "{% url 'livrago:annuler_commande' 'PLACEHOLDER' %}".replace('PLACEHOLDER', currentOrderNumber);
+            }
+        }
+
+        function toggleOrderDetail(header) {
+            var details = header.parentElement.querySelector('.order-details');
+            var chevron = header.querySelector('.chevron');
+            var isOpen = details.classList.contains('open');
+            document.querySelectorAll('.order-details').forEach(function(detail) {
+                detail.classList.remove('open');
+            });
+            document.querySelectorAll('.chevron').forEach(function(chev) {
+                chev.classList.remove('open');
+            });
+            if (!isOpen) {
+                details.classList.add('open');
+                chevron.classList.add('open');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            SessionManager.init('client');
+        });
+    </script>
+</body>
+</html>

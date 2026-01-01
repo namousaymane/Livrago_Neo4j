@@ -1,0 +1,774 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}" />
+    <title>Profil - LivraGo</title>
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-avatar i {
+            font-size: 3rem;
+            color: #f94a3d;
+        }
+        .profile-info h1 {
+            margin: 0;
+            color: #333;
+        }
+        .profile-info p {
+            margin: 0.5rem 0 0;
+            color: #666;
+        }
+        .profile-section {
+            margin-bottom: 2rem;
+        }
+        .profile-section h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .profile-card {
+            background: #f8f8f8;
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+        .profile-card i {
+            font-size: 2.5rem;
+            color: #f94a3d;
+        }
+        .profile-card-info {
+            flex: 1;
+        }
+        .profile-card-info h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #333;
+        }
+        .profile-card-info p {
+            margin: 0.25rem 0 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .edit-btn {
+            background: #f94a3d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        .edit-btn:hover {
+            background: #e03e32;
+        }
+        .edit-btn i {
+            font-size: 1.5rem;
+            color: white;
+        }
+        .edit-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-popup.active {
+            display: flex;
+        }
+
+        .edit-popup-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .edit-popup-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .edit-popup-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #f94a3d;
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .cancel-btn, .save-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .cancel-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .save-btn {
+            background: #f94a3d;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #e03e32;
+        }
+
+        .close-popup {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .close-popup:hover {
+            color: #f94a3d;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="row d-flex container">
+                <a href="{% url 'livrago:home' %}" class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+                </a>
+
+                <ul class="nav-list d-flex">
+                    <a href="{% url 'livrago:home' %}">Accueil</a>
+                    <a href="">À propos</a>
+                    <a href="{% url 'livrago:produit_list' %}">Produits</a>
+                    <a href="">Catégories</a>
+                    <a href="">Promotions</a>
+                    <a href="">Contact</a>
+                    <span class="close d-flex"><i class="bx bx-x"></i></span>
+                </ul>
+
+                <div class="col d-flex">
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            <button class="user-menu-btn">
+                                <i class='bx bxs-user-circle'></i>
+                                <span>{{ user.username }}</span>
+                                <i class='bx bx-chevron-right'></i>
+                            </button>
+                            <div class="user-dropdown">
+                                <a href="{% url 'livrago:profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                                <a href="{% url 'livrago:logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'livrago:register' %}" class="btn" style="background:#fff;color:#f94a3d;border:2px solid #f94a3d;margin-left:10px;">S'inscrire</a>
+                        <a href="{% url 'livrago:login' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+                    {% endif %}
+                </div>
+
+                <div class="hamburger d-flex">
+                    <i class="bx bx-menu"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class='bx bxs-user-circle'></i>
+                </div>
+                <div class="profile-info">
+                    <h1>{{ user.username }}</h1>
+                    <p>{{ user.email }}</p>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h2>Informations Personnelles</h2>
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <i class='bx bxs-user'></i>
+                        <div class="profile-card-info">
+                            <h3>Nom d'utilisateur</h3>
+                            <p>{{ user.username }}</p>
+                        </div>
+                        <button class="edit-btn">
+                            <i class='bx bx-edit'></i>
+                        </button>
+                    </div>
+                    <div class="profile-card">
+                        <i class='bx bxs-envelope'></i>
+                        <div class="profile-card-info">
+                            <h3>Email</h3>
+                            <p>{{ user.email }}</p>
+                        </div>
+                        <button class="edit-btn">
+                            <i class='bx bx-edit'></i>
+                        </button>
+                    </div>
+                    <div class="profile-card">
+                        <i class='bx bxs-phone'></i>
+                        <div class="profile-card-info">
+                            <h3>Téléphone</h3>
+                            <p>{{ user.phone|default:"Non renseigné" }}</p>
+                        </div>
+                        <button class="edit-btn">
+                            <i class='bx bx-edit'></i>
+                        </button>
+                    </div>
+                    <div class="profile-card">
+                        <i class='bx bxs-lock-alt'></i>
+                        <div class="profile-card-info">
+                            <h3>Mot de passe</h3>
+                            <p>••••••••</p>
+                        </div>
+                        <button class="edit-btn">
+                            <i class='bx bx-edit'></i>
+                        </button>
+                    </div>
+                    <div class="profile-card">
+                        <i class='bx bxs-calendar'></i>
+                        <div class="profile-card-info">
+                            <h3>Date d'inscription</h3>
+                            <p>{{ user.date_joined|date:"d/m/Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h2>Statistiques</h2>
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <i class='bx bxs-shopping-bag'></i>
+                        <div class="profile-card-info">
+                            <h3>Commandes</h3>
+                            <p>{{ user.commandes.count }} commande{{ user.commandes.count|pluralize }}</p>
+                        </div>
+                        <a href="{% url 'livrago:past_orders' %}" class="edit-btn">
+                            <i class='bx bx-detail'></i>
+                        </a>
+                    </div>
+                    <div class="profile-card" style="opacity: 0;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h2>Support</h2>
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <i class='bx bx-help-circle'></i>
+                        <div class="profile-card-info">
+                            <h3>FAQ</h3>
+                            <p>Questions fréquentes</p>
+                        </div>
+                        <a href="#" class="edit-btn">
+                            <i class='bx bx-right-arrow-alt'></i>
+                        </a>
+                    </div>
+                    <div class="profile-card">
+                        <i class='bx bx-support'></i>
+                        <div class="profile-card-info">
+                            <h3>Support Client</h3>
+                            <p>Besoin d'aide ?</p>
+                        </div>
+                        <a href="#" class="edit-btn">
+                            <i class='bx bx-right-arrow-alt'></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="row container">
+            <div class="col">
+                <div class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="logo" />
+                </div>
+                <p>
+                    LivraGo est votre service de livraison de courses à domicile, offrant une large sélection 
+                    de produits frais et de qualité directement livrés chez vous.
+                </p>
+                <div class="icons d-flex">
+                    <div class="icon d-flex"><i class="bx bxl-facebook"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-twitter"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-instagram"></i></div>
+                    <div class="icon d-flex"><i class="bx bxl-tiktok"></i></div>
+                </div>
+            </div>
+            <div class="col">
+                <div>
+                    <h4>LivraGo</h4>
+                    <a href="">À propos de nous</a>
+                    <a href="">Blog</a>
+                    <a href="">Tous les Produits</a>
+                    <a href="">Carte des Locations</a>
+                </div>
+                <div>
+                    <h4>Services</h4>
+                    <a href="">Suivi de commande</a>
+                    <a href="">Liste de souhaits</a>
+                    <a href="">Mon compte</a>
+                    <a href="">Conditions d'utilisation</a>
+                </div>
+                <div>
+                    <h4>Support</h4>
+                    <a href="">FAQ</a>
+                    <a href="">Politique de confidentialité</a>
+                    <a href="">Nous rejoindre</a>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <a href="">WhatsApp</a>
+                    <a href="">Support 24/7</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+
+    <div class="edit-popup" id="editUsernamePopup">
+        <div class="edit-popup-content">
+            <button class="close-popup"><i class='bx bx-x'></i></button>
+            <div class="edit-popup-header">
+                <h3>Modifier le nom d'utilisateur</h3>
+            </div>
+            <div class="edit-popup-body">
+                <form id="editUsernameForm">
+                    <div class="form-group">
+                        <label for="newUsername">Nouveau nom d'utilisateur</label>
+                        <input type="text" id="newUsername" name="username" value="{{ user.username }}" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-popup" id="editEmailPopup">
+        <div class="edit-popup-content">
+            <button class="close-popup"><i class='bx bx-x'></i></button>
+            <div class="edit-popup-header">
+                <h3>Modifier l'email</h3>
+            </div>
+            <div class="edit-popup-body">
+                <form id="editEmailForm">
+                    <div class="form-group">
+                        <label for="newEmail">Nouvel email</label>
+                        <input type="email" id="newEmail" name="email" value="{{ user.email }}" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-popup" id="editPhonePopup">
+        <div class="edit-popup-content">
+            <button class="close-popup"><i class='bx bx-x'></i></button>
+            <div class="edit-popup-header">
+                <h3>Modifier le téléphone</h3>
+            </div>
+            <div class="edit-popup-body">
+                <form id="editPhoneForm">
+                    <div class="form-group">
+                        <label for="newPhone">Nouveau numéro de téléphone</label>
+                        <input type="tel" id="newPhone" name="phone" value="{{ user.phone|default:'' }}" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-popup" id="editPasswordPopup">
+        <div class="edit-popup-content">
+            <button class="close-popup"><i class='bx bx-x'></i></button>
+            <div class="edit-popup-header">
+                <h3>Modifier le mot de passe</h3>
+            </div>
+            <div class="edit-popup-body">
+                <form id="editPasswordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Mot de passe actuel</label>
+                        <input type="password" id="currentPassword" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Nouveau mot de passe</label>
+                        <input type="password" id="newPassword" name="new_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmer le mot de passe</label>
+                        <input type="password" id="confirmPassword" name="confirm_password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">Annuler</button>
+                        <button type="submit" class="save-btn">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script src="{% static 'livrago/js/user-menu.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const editButtons = document.querySelectorAll('.edit-btn');
+            const popups = document.querySelectorAll('.edit-popup');
+            const closeButtons = document.querySelectorAll('.close-popup, .cancel-btn');
+
+            function showPopup(popupId) {
+                const popup = document.getElementById(popupId);
+                if (popup) {
+                    popup.classList.add('active');
+                    const firstInput = popup.querySelector('input');
+                    if (firstInput) {
+                        firstInput.focus();
+                    }
+                }
+            }
+
+            function hidePopup(popup) {
+                popup.classList.remove('active');
+                const form = popup.querySelector('form');
+                if (form) {
+                    form.reset();
+                    const errorMessages = form.querySelectorAll('.error-message');
+                    const successMessages = form.querySelectorAll('.success-message');
+                    errorMessages.forEach(msg => msg.remove());
+                    successMessages.forEach(msg => msg.remove());
+                }
+            }
+
+            editButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const card = this.closest('.profile-card');
+                    const field = card.querySelector('h3').textContent.toLowerCase();
+                    let popupId;
+                    
+                    // mapage des fo popup
+                    switch(field) {
+                        case 'nom d\'utilisateur':
+                            popupId = 'editUsernamePopup';
+                            break;
+                        case 'email':
+                            popupId = 'editEmailPopup';
+                            break;
+                        case 'téléphone':
+                            popupId = 'editPhonePopup';
+                            break;
+                        case 'mot de passe':
+                            popupId = 'editPasswordPopup';
+                            break;
+                        default:
+                            console.error('Unknown field:', field);
+                            return;
+                    }
+                    
+                    showPopup(popupId);
+                });
+            });
+
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const popup = this.closest('.edit-popup');
+                    hidePopup(popup);
+                });
+            });
+
+            popups.forEach(popup => {
+                popup.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        hidePopup(this);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const activePopup = document.querySelector('.edit-popup.active');
+                    if (activePopup) {
+                        hidePopup(activePopup);
+                    }
+                }
+            });
+
+            // Gestion des formulaires
+            const forms = document.querySelectorAll('.edit-popup form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const inputs = this.querySelectorAll('input[required]');
+                    let isValid = true;
+                    
+                    inputs.forEach(input => {
+                        if (!input.value.trim()) {
+                            isValid = false;
+                            input.style.borderColor = '#f94a3d';
+                        } else {
+                            input.style.borderColor = '#ddd';
+                        }
+                    });
+
+                    const formId = this.id;
+                    if (isValid) {
+                        switch(formId) {
+                            case 'editEmailForm':
+                                const email = this.querySelector('#newEmail').value;
+                                if (!isValidEmail(email)) {
+                                    showError(this, 'Veuillez entrer une adresse email valide');
+                                    return;
+                                }
+                                break;
+                            
+                            case 'editPhoneForm':
+                                const phone = this.querySelector('#newPhone').value;
+                                if (!isValidPhone(phone)) {
+                                    showError(this, 'Veuillez entrer un numéro de téléphone valide');
+                                    return;
+                                }
+                                break;
+                            
+                            case 'editPasswordForm':
+                                const newPassword = this.querySelector('#newPassword').value;
+                                const confirmPassword = this.querySelector('#confirmPassword').value;
+                                if (newPassword.length < 8) {
+                                    showError(this, 'Le mot de passe doit contenir au moins 8 caractères');
+                                    return;
+                                }
+                                if (newPassword !== confirmPassword) {
+                                    showError(this, 'Les mots de passe ne correspondent pas');
+                                    return;
+                                }
+                                break;
+                        }
+
+                        submitForm(this);
+                    }
+                });
+            });
+
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            function isValidPhone(phone) {
+                const phoneRegex = /^[0-9]{10}$/;
+                return phoneRegex.test(phone.replace(/\s/g, ''));
+            }
+
+            function showError(form, message) {
+                const existingMessages = form.querySelectorAll('.error-message, .success-message');
+                existingMessages.forEach(msg => msg.remove());
+
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.style.color = '#f94a3d';
+                errorDiv.style.marginTop = '0.5rem';
+                errorDiv.style.fontSize = '0.9rem';
+                errorDiv.textContent = message;
+                
+                form.insertBefore(errorDiv, form.querySelector('.form-actions'));
+            }
+
+            function showSuccess(form, message) {
+                const existingMessages = form.querySelectorAll('.error-message, .success-message');
+                existingMessages.forEach(msg => msg.remove());
+
+                const successDiv = document.createElement('div');
+                successDiv.className = 'success-message';
+                successDiv.style.color = '#28a745';
+                successDiv.style.marginTop = '0.5rem';
+                successDiv.style.fontSize = '0.9rem';
+                successDiv.textContent = message;
+                
+                form.insertBefore(successDiv, form.querySelector('.form-actions'));
+            }
+
+            function submitForm(form) {
+                const formData = new FormData(form);
+                const popup = form.closest('.edit-popup');
+                const formId = form.id;
+                
+                let endpoint;
+                switch(formId) {
+                    case 'editUsernameForm':
+                        endpoint = "{% url 'livrago:update_username' %}";
+                        break;
+                    case 'editEmailForm':
+                        endpoint = "{% url 'livrago:update_email' %}";
+                        break;
+                    case 'editPhoneForm':
+                        endpoint = "{% url 'livrago:update_phone' %}";
+                        break;
+                    case 'editPasswordForm':
+                        endpoint = "{% url 'livrago:update_password' %}";
+                        break;
+                    default:
+                        console.error('Formulaire introuvable:', formId);
+                        return;
+                }
+
+                fetch(endpoint, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showSuccess(form, data.message);
+                        
+                        if (formId === 'editUsernameForm') {
+                            document.querySelector('.profile-info h1').textContent = formData.get('username');
+                            document.querySelector('.user-menu-btn span').textContent = formData.get('username');
+                        } else if (formId === 'editEmailForm') {
+                            document.querySelector('.profile-info p').textContent = formData.get('email');
+                        }
+                        
+                        setTimeout(() => {
+                            hidePopup(popup);
+                            window.location.reload();
+                        }, 1500);
+                    } else {
+                        showError(form, data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError(form, 'Une erreur est survenue. Veuillez réessayer.');
+                });
+            }
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,92 @@
+{% extends 'adminpage/base.html' %}
+{% load static %}
+
+{% block title %}Ajouter un Livreur{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Ajouter un Livreur</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'livreurs_list' %}">Livreurs</a></li>
+        <li class="breadcrumb-item active">Ajouter</li>
+    </ol>
+
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user-plus me-1"></i>
+                    Nouveau Livreur
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Nom d'utilisateur <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" required 
+                                   pattern="^[a-zA-Z0-9_]+$" minlength="3" maxlength="150"
+                                   placeholder="Ex: john.doe">
+                            <div class="form-text">Le nom d'utilisateur doit contenir entre 3 et 150 caractères. Caractères autorisés : lettres, chiffres et underscore (_).</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required
+                                   placeholder="Ex: john.doe@example.com">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Mot de passe <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" required
+                                   minlength="8" pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$">
+                            <div class="form-text">Le mot de passe doit contenir au moins 8 caractères, dont au moins une lettre et un chiffre.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">Prénom <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required
+                                   pattern="^[a-zA-ZÀ-ÿ\s-]+$" minlength="2" maxlength="30"
+                                   placeholder="Ex: John">
+                            <div class="form-text">Le prénom doit contenir entre 2 et 30 caractères alphabétiques.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Nom <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required
+                                   pattern="^[a-zA-ZÀ-ÿ\s-]+$" minlength="2" maxlength="30"
+                                   placeholder="Ex: Doe">
+                            <div class="form-text">Le nom doit contenir entre 2 et 30 caractères alphabétiques.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Téléphone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone" required
+                                   pattern="^[0-9]{10}$" placeholder="Ex: 0612345678">
+                            <div class="form-text">Le numéro de téléphone doit contenir exactement 10 chiffres.</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Enregistrer
+                            </button>
+                            <a href="{% url 'livreurs_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour à la liste
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}
+{% endblock %} 

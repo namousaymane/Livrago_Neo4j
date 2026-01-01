@@ -1,0 +1,273 @@
+{% extends 'adminpage/base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4 mb-4">Panel</h1>
+    
+    <!-- Date et heure actuelles -->
+    <div class="datetime-display">
+        <div class="date-time-container">
+            <div class="clock-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="datetime-content">
+                <div class="date-part" id="date"></div>
+                <div class="time-part" id="time"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">{{ total_commandes }}</h3>
+                            <div>Commandes</div>
+                        </div>
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'commandes_list' %}" class="text-white text-decoration-none">
+                        Voir les commandes <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">{{ total_livraisons }}</h3>
+                            <div>Livraisons</div>
+                        </div>
+                        <i class="fas fa-truck fa-2x"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'livraisons_list' %}" class="text-white text-decoration-none">
+                        Voir les livraisons <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">{{ total_produits }}</h3>
+                            <div>Produits</div>
+                        </div>
+                        <i class="fas fa-box fa-2x"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'produit_list' %}" class="text-white text-decoration-none">
+                        Voir les produits <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">{{ total_users }}</h3>
+                            <div>Utilisateurs</div>
+                        </div>
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'users_list' %}" class="text-white text-decoration-none">
+                        Voir les utilisateurs <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Actions rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'produit_create' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-plus"></i> Nouveau Produit
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'commandes_list' %}" class="btn btn-success w-100">
+                                <i class="fas fa-shopping-cart"></i> Gérer Commandes
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'livraisons_list' %}" class="btn btn-info w-100">
+                                <i class="fas fa-truck"></i> Gérer Livraisons
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'user_add' %}" class="btn btn-warning w-100">
+                                <i class="fas fa-user-plus"></i> Nouvel Utilisateur
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.datetime-display {
+    background: linear-gradient(45deg, #FF512F, #DD2476);
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    max-width: 280px;
+    margin: 0 auto 2rem auto;
+}
+
+.date-time-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.clock-icon {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.clock-icon i {
+    color: #fff;
+    font-size: 1rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.date-part {
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    letter-spacing: 0.3px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.time-part {
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 2px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 768px) {
+    .datetime-display {
+        padding: 6px 10px;
+        max-width: 220px;
+    }
+    
+    .date-part {
+        font-size: 0.8rem;
+        padding: 1px 6px;
+    }
+    
+    .time-part {
+        font-size: 1.1rem;
+        padding: 1px 8px;
+    }
+    
+    .clock-icon {
+        padding: 6px;
+    }
+    
+    .clock-icon i {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+// Fonction pour formater la date
+function formatDate(date) {
+    const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    
+    const jour = jours[date.getDay()];
+    const jourNum = date.getDate();
+    const moisNom = mois[date.getMonth()];
+    const annee = date.getFullYear();
+    
+    return `${jour} ${jourNum} ${moisNom} ${annee}`;
+}
+
+// Fonction pour formater l'heure
+function formatTime(date) {
+    const heures = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const secondes = String(date.getSeconds()).padStart(2, '0');
+    
+    return `${heures}:${minutes}:${secondes}`;
+}
+
+// Fonction pour mettre à jour l'affichage
+function updateDateTime() {
+    const now = new Date();
+    document.getElementById('date').textContent = formatDate(now);
+    document.getElementById('time').textContent = formatTime(now);
+}
+
+// Mettre à jour l'heure immédiatement
+updateDateTime();
+
+// Mettre à jour l'heure toutes les secondes
+const timer = setInterval(updateDateTime, 1000);
+
+// S'assurer que le timer continue même si la page est en arrière-plan
+document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+        clearInterval(timer);
+        setInterval(updateDateTime, 1000);
+    }
+});
+
+// Mettre à jour l'heure quand la page redevient active
+window.addEventListener('focus', function() {
+    updateDateTime();
+});
+</script>
+{% endblock %} 

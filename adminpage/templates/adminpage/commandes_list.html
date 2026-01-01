@@ -1,0 +1,100 @@
+{% extends 'adminpage/base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mt-4">Gestion des Commandes</h1>
+    </div>
+
+    <!-- Filtres Commandes -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <i class="fas fa-filter me-1"></i>
+            Filtres Commandes
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                        <input type="date" class="form-control" name="date" value="{{ date }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="statut">
+                        <option value="">Tous les statuts</option>
+                        <option value="En préparation" {% if statut_filter == 'En préparation' %}selected{% endif %}>En préparation</option>
+                        <option value="En livraison" {% if statut_filter == 'En livraison' %}selected{% endif %}>En livraison</option>
+                        <option value="Livrée" {% if statut_filter == 'Livrée' %}selected{% endif %}>Livrée</option>
+                        <option value="Annulée" {% if statut_filter == 'Annulée' %}selected{% endif %}>Annulée</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-filter"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des commandes -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-shopping-cart me-1"></i>
+            Liste des Commandes
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Nº Commande</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                    <tr>
+                        <td>{{ commande.numero_commande }}</td>
+                        <td>{{ commande.date_commande|date:"d/m/Y H:i:s" }}</td>
+                        <td>{{ commande.montant_total }} MAD</td>
+                        <td>
+                            {% if commande.statut == 'En préparation' %}
+                                <span class="badge bg-warning">En préparation</span>
+                            {% elif commande.statut == 'En livraison' %}
+                                <span class="badge bg-primary">En livraison</span>
+                            {% elif commande.statut == 'Livrée' %}
+                                <span class="badge bg-success">Livrée</span>
+                            {% elif commande.statut == 'Annulée' %}
+                                <span class="badge bg-danger">Annulée</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'commande_detail' commande.id %}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> Détails
+                            </a>
+                            <a href="{% url 'commande_update' commande.id %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            <form method="POST" action="{% url 'commande_delete' commande.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette commande ?')">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">Aucune commande disponible</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %} 

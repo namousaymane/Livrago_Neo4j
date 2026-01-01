@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png" />
+    <title>Rejoignez LivraGo - Devenez Livreur</title>
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <style>
+        .hero-section {
+            background: linear-gradient(145deg, rgba(249, 74, 61, 0.1) 60%, rgba(255, 229, 7, 0.1));
+            padding: 8rem 0;
+            text-align: center;
+        }
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero-title {
+            font-size: 4rem;
+            color: var(--black-color);
+            margin-bottom: 2rem;
+        }
+        .hero-subtitle {
+            font-size: 1.8rem;
+            color: var(--default-color);
+            margin-bottom: 3rem;
+        }
+        .benefits-section {
+            padding: 6rem 0;
+            background: var(--white-color);
+        }
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .benefit-card {
+            background: var(--white-color);
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .benefit-card:hover {
+            transform: translateY(-10px);
+        }
+        .benefit-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+        }
+        .benefit-title {
+            font-size: 2rem;
+            color: var(--black-color);
+            margin-bottom: 1rem;
+        }
+        .benefit-description {
+            color: var(--default-color);
+            line-height: 1.6;
+        }
+        .cta-section {
+            background: var(--primary-color);
+            padding: 6rem 0;
+            text-align: center;
+            color: var(--white-color);
+        }
+        .cta-title {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+        }
+        .cta-button {
+            background: var(--white-color);
+            color: var(--primary-color);
+            padding: 1.5rem 4rem;
+            border-radius: 5rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="row d-flex container">
+                <a href="{% url 'livrago:livreur_home' %}" class="logo d-flex">
+                    <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo" />
+                </a>
+
+                
+
+                <div class="col d-flex">
+                    {% if user.is_authenticated and user.role == 'livreur' %}
+                        <a href="{% url 'livrago:livreur_dashboard' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-right:10px;">Accès au Dashboard</a>
+                        <div class="user-menu">
+                            <button class="user-menu-btn">
+                                <i class='bx bxs-user-circle'></i>
+                                <span>{{ user.username }}</span>
+                                <i class='bx bx-chevron-right'></i>
+                            </button>
+                            <div class="user-dropdown">
+                                <a href="{% url 'livrago:livreur_profile' %}"><i class='bx bxs-user'></i> Profil</a>
+                                <a href="{% url 'livrago:logout' %}"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'livrago:livreur_login' %}" class="btn" style="background:#f94a3d;color:#fff;border:2px solid #f94a3d;margin-left:10px;">Connexion</a>
+                    {% endif %}
+                </div>
+
+                <div class="hamburger d-flex">
+                    <i class="bx bx-menu"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Devenez Livreur chez LivraGo</h1>
+            <p class="hero-subtitle">Rejoignez notre équipe de livreurs et gagnez votre liberté en travaillant à votre rythme</p>
+            <a href="{% url 'livrago:livreur_register' %}" class="btn cta-button">Rejoindre l'équipe</a>
+        </div>
+    </section>
+
+    <section class="benefits-section">
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <i class='bx bx-time benefit-icon'></i>
+                <h3 class="benefit-title">Flexibilité Totale</h3>
+                <p class="benefit-description">Choisissez vos horaires et gérez votre emploi du temps comme vous le souhaitez. Travaillez quand vous voulez, où vous voulez.</p>
+            </div>
+            <div class="benefit-card">
+                <i class='bx bx-money benefit-icon'></i>
+                <h3 class="benefit-title">Revenus Attractifs</h3>
+                <p class="benefit-description">Gagnez jusqu'à 40 MAD/heure avec nos tarifs compétitifs et nos primes de performance. Paiement hebdomadaire garanti.</p>
+            </div>
+            <div class="benefit-card">
+                <i class='bx bx-support benefit-icon'></i>
+                <h3 class="benefit-title">Support 24/7</h3>
+                <p class="benefit-description">Une équipe dédiée à votre service pour vous accompagner dans toutes vos missions et répondre à vos questions.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2 class="cta-title">Prêt à commencer ?</h2>
+        <p style="font-size: 1.8rem; margin-bottom: 3rem;">Rejoignez notre communauté de livreurs dès aujourd'hui</p>
+        <a href="{% url 'livrago:livreur_register' %}" class="cta-button">S'inscrire maintenant</a>
+    </section>
+
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+
+    <script src="{% static 'livrago/js/main.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userMenuBtn = document.querySelector('.user-menu-btn');
+            const userDropdown = document.querySelector('.user-dropdown');
+
+            if (userMenuBtn && userDropdown) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('show');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

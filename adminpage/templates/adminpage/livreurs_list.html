@@ -1,0 +1,192 @@
+{% extends 'adminpage/base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Livreurs{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Gestion des Livreurs</h1>
+    
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Rechercher un livreur...">
+                        <button class="btn btn-primary" type="button" id="searchButton">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="statusFilter">
+    <option value="">Tous les statuts</option>
+    <option value="1">Disponible</option>
+    <option value="0">Indisponible</option>
+</select>
+                </div>
+                <div class="col-md-3 text-end">
+                    <a href="{% url 'livreur_add' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Ajouter un livreur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des livreurs -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="livreursTable">
+                    <thead>
+                        <tr>
+                            <th>Nom d'utilisateur</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th>Date d'inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for livreur in livreurs %}
+                        <tr>
+                            <td>{{ livreur.username }}</td>
+                            <td>{{ livreur.last_name }}</td>
+                            <td>{{ livreur.first_name }}</td>
+                            <td>{{ livreur.email }}</td>
+                            <td>{{ livreur.phone|default:"-" }}</td>
+                            <td>
+                               <span class="badge {% if livreur.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ livreur.is_available|yesno:"Disponible,Indisponible" }}
+                               </span>
+                            </td>
+                            <td>{{ livreur.date_joined|date:"d/m/Y" }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'livreur_detail' livreur.id %}" class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'livreur_edit' livreur.id %}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger btn-sm" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#deleteModal{{ livreur.id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals de confirmation de suppression -->
+{% for livreur in livreurs %}
+<div class="modal fade" id="deleteModal{{ livreur.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Êtes-vous sûr de vouloir supprimer le livreur {{ livreur.username }} ?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form action="{% url 'livreur_delete' livreur.id %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const searchButton = document.getElementById('searchButton');
+    const tableBody = document.querySelector('#livreursTable tbody');
+
+    function updateTable() {
+        const searchQuery = searchInput.value;
+        const status = statusFilter.value;
+
+        fetch(`?search=${encodeURIComponent(searchQuery)}&status=${encodeURIComponent(status)}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            tableBody.innerHTML = '';
+            data.livreurs.forEach(livreur => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${livreur.username}</td>
+                    <td>${livreur.last_name}</td>
+                    <td>${livreur.first_name}</td>
+                    <td>${livreur.email}</td>
+                    <td>${livreur.phone}</td>
+                    <td>
+                        <span class="badge ${livreur.is_available ? 'bg-success' : 'bg-danger'}">
+                            ${livreur.is_available ? 'Disponible' : 'Indisponible'}
+                        </span>
+                    </td>
+                    <td>${livreur.date_joined}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'livreur_detail' 0 %}".replace('0', livreur.id) class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'livreur_edit' 0 %}".replace('0', livreur.id) class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" class="btn btn-danger btn-sm" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal${livreur.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        })
+        .catch(error => console.error('Erreur:', error));
+    }
+
+    // Événements pour le filtrage
+    searchButton.addEventListener('click', updateTable);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            updateTable();
+        }
+    });
+    statusFilter.addEventListener('change', updateTable);
+
+    // Filtrage en temps réel avec debounce
+    let timeout = null;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(timeout);
+        timeout = setTimeout(updateTable, 500);
+    });
+});
+</script>
+{% endblock %}

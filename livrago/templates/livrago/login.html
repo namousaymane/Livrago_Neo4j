@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - LivraGo</title>
+    <link href="https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <style>
+        :root {
+            --login-primary: #f94a3d;
+            --login-primary-hover: #e83b2e;
+            --login-border: #eaeaea;
+            --login-bg: #fff;
+            --login-label: #212244;
+            --login-placeholder: #bdbdbd;
+            --login-link: #f94a3d;
+            --login-link-hover: #e83b2e;
+            --login-radius: 0.7rem;
+            --login-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(145deg, rgba(249, 74, 61, 0.1) 60%, rgba(255, 229, 7, 0.1));
+            margin: 0;
+        }
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            width: 100%;
+        }
+        .login-card {
+            background: var(--login-bg);
+            max-width: 430px; 
+            width: 100%;
+            margin: 40px auto;
+            border-radius: var(--login-radius);
+            box-shadow: var(--login-shadow);
+            padding: 2.5rem 2rem 2rem 2rem;
+            box-sizing: border-box;
+        }
+        .login-title {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--login-label);
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .login-form label {
+            display: block;
+            font-weight: 600;
+            color: var(--login-label);
+            margin-bottom: 0.7rem;
+            font-size: 1.1rem;
+        }
+        .login-form input {
+            width: 100%;
+            padding: 1.1rem 1rem;
+            border: 1px solid var(--login-border);
+            border-radius: var(--login-radius);
+            font-size: 1.1rem;
+            background: var(--login-bg);
+            color: var(--login-label);
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        .login-form input::placeholder {
+            color: var(--login-placeholder);
+            font-weight: 400;
+        }
+        .login-form input:focus {
+            border-color: var(--login-primary);
+            outline: none;
+        }
+        .login-btn {
+            width: 100%;
+            background: var(--login-primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--login-radius);
+            padding: 1.1rem 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .login-btn:hover {
+            background: var(--login-primary-hover);
+        }
+        .login-links {
+            margin-top: 1.7rem;
+            text-align: center;
+            font-size: 1rem;
+            color: #888;
+        }
+        .login-links a {
+            color: var(--login-link);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .login-links a:hover {
+            color: var(--login-link-hover);
+            text-decoration: underline;
+        }
+        .error-message {
+            color: var(--login-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .footer-bottom {
+            text-align: center;
+            padding: 1rem;
+            background: var(--login-primary);
+            color: #fff;
+            border-top: 1px solid var(--login-border);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .footer-bottom .row.container.d-flex {
+            margin: 0 auto;
+            max-width: 1200px; 
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <div class="login-card">
+            <h2 class="login-title">Connexion</h2>
+            <form class="login-form" method="POST" action="{% url 'livrago:login' %}">
+                {% csrf_token %}
+                {% if form.errors %}
+                <div class="error-message">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-group">
+                    <label for="id_identifier">Nom d'utilisateur, email ou téléphone</label>
+                    <input type="text" id="id_identifier" name="identifier" placeholder="Nom d'utilisateur, email ou téléphone" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Mot de passe</label>
+                    <input type="password" id="id_password" name="password" placeholder="Mot de passe" required>
+                </div>
+                <button type="submit" class="login-btn">Se connecter</button>
+            </form>
+            <div class="login-links">
+                Pas de compte ? <a href="{% url 'livrago:register' %}">Créer un compte</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="row container d-flex">
+            <p>Copyright © 2025 LivraGo</p>
+            <p>Votre partenaire de livraison de courses</p>
+        </div>
+    </div>
+</body>
+</html>

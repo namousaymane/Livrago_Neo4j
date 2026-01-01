@@ -1,0 +1,202 @@
+{% extends 'adminpage/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 text-gradient">Modifier l'Utilisateur</h2>
+            <p class="text-muted mb-0">Modifiez les informations de l'utilisateur {{ user.username }}</p>
+        </div>
+        <div>
+            <a href="{% url 'users_list' %}" class="btn btn-gradient">
+                <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show custom-alert" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card custom-card">
+        <div class="card-body">
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="username" class="form-label fw-bold">Nom d'utilisateur</label>
+                            <input type="text" class="form-control custom-input" id="username" name="username" value="{{ user.username }}" required>
+                            <div class="invalid-feedback">
+                                Veuillez entrer un nom d'utilisateur.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="email" class="form-label fw-bold">Email</label>
+                            <input type="email" class="form-control custom-input" id="email" name="email" value="{{ user.email }}" required>
+                            <div class="invalid-feedback">
+                                Veuillez entrer une adresse email valide.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="new_password" class="form-label fw-bold">Nouveau mot de passe (optionnel)</label>
+                            <input type="password" class="form-control custom-input" id="new_password" name="new_password">
+                            <div class="invalid-feedback">
+                                Les mots de passe ne correspondent pas.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="new_password_confirm" class="form-label fw-bold">Confirmer le nouveau mot de passe</label>
+                            <input type="password" class="form-control custom-input" id="new_password_confirm" name="new_password_confirm">
+                            <div class="invalid-feedback">
+                                Les mots de passe ne correspondent pas.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="is_staff" name="is_staff" {% if user.is_staff %}checked{% endif %}>
+                            <label class="form-check-label" for="is_staff">Accès au panneau d'administration</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="is_superuser" name="is_superuser" {% if user.is_superuser %}checked{% endif %}>
+                            <label class="form-check-label" for="is_superuser">Super utilisateur</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-gradient">
+                            <i class="fas fa-save me-2"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-gradient: linear-gradient(45deg, #4e73df, #224abe);
+        --secondary-gradient: linear-gradient(45deg, #1cc88a, #13855c);
+        --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        --transition-speed: 0.3s;
+    }
+
+    /* Text Gradient */
+    .text-gradient {
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Custom Card */
+    .custom-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        transition: transform var(--transition-speed);
+    }
+
+    .custom-card:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Custom Input */
+    .custom-input {
+        border-radius: 10px;
+        border: 1px solid #e3e6f0;
+        padding: 0.75rem 1rem;
+        transition: all var(--transition-speed);
+    }
+
+    .custom-input:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+
+    /* Gradient Button */
+    .btn-gradient {
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        transition: all var(--transition-speed);
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
+        color: white;
+    }
+
+    /* Custom Alert */
+    .custom-alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* Form Check */
+    .form-check-input:checked {
+        background-color: #4e73df;
+        border-color: #4e73df;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .container-fluid {
+            padding: 1rem;
+        }
+        
+        .custom-card {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<script>
+    // Validation du formulaire
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                
+                // Vérification de la correspondance des mots de passe
+                var newPassword = document.getElementById('new_password')
+                var newPasswordConfirm = document.getElementById('new_password_confirm')
+                
+                if (newPassword.value || newPasswordConfirm.value) {
+                    if (newPassword.value !== newPasswordConfirm.value) {
+                        newPasswordConfirm.setCustomValidity('Les mots de passe ne correspondent pas')
+                        event.preventDefault()
+                        event.stopPropagation()
+                    } else {
+                        newPasswordConfirm.setCustomValidity('')
+                    }
+                }
+                
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{% endblock %} 

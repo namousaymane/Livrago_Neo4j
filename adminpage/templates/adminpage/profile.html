@@ -1,0 +1,116 @@
+{% extends 'adminpage/base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <h1>Mon Profil</h1>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour au Tableau de Bord
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-user-circle me-1"></i>
+                    Informations du Profil
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                        <h4>{{ user.username }}</h4>
+                        <span class="badge bg-primary">Administrateur</span>
+                    </div>
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Nom d'utilisateur:</th>
+                            <td>{{ user.username }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ user.email|default:"Non spécifié" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Dernière connexion:</th>
+                            <td>{{ user.last_login|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date d'inscription:</th>
+                            <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-key me-1"></i>
+                    Modifier le Mot de Passe
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'admin_profile' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="old_password" class="form-label">Mot de passe actuel</label>
+                            <input type="password" class="form-control" id="old_password" name="old_password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_password1" class="form-label">Nouveau mot de passe</label>
+                            <input type="password" class="form-control" id="new_password1" name="new_password1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_password2" class="form-label">Confirmer le nouveau mot de passe</label>
+                            <input type="password" class="form-control" id="new_password2" name="new_password2" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Mettre à jour le mot de passe
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        font-size: 0.9em;
+        padding: 0.5em 0.8em;
+    }
+    .table th {
+        width: 150px;
+    }
+    .btn {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn i {
+        font-size: 0.9em;
+    }
+    .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+    }
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 15px 20px;
+    }
+    .card-body {
+        padding: 20px;
+    }
+</style>
+{% endblock %} 

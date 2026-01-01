@@ -1,0 +1,371 @@
+{% extends 'adminpage/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 text-gradient">Commande #{{ commande.numero_commande }}</h2>
+            <p class="text-muted mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>
+                {{ commande.date_commande|date:"d/m/Y H:i" }}
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'commandes_list' %}" class="btn btn-gradient">
+                <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show custom-alert" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Informations de la commande -->
+        <div class="col-md-6">
+            <div class="card custom-card h-100">
+                <div class="card-header custom-card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2 text-gradient"></i>
+                        Informations de la commande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'commande_update' commande.id %}">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Adresse de livraison</label>
+                            <div class="info-box">
+                                <i class="fas fa-map-marker-alt text-gradient me-2"></i>
+                                {{ commande.adresse_livraison }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="statut" class="form-label fw-bold">Statut de la commande</label>
+                            <select class="form-select custom-select" id="statut" name="statut">
+                                <option value="En préparation" {% if commande.statut == 'En préparation' %}selected{% endif %}>En préparation</option>
+                                <option value="En livraison" {% if commande.statut == 'En livraison' %}selected{% endif %}>En livraison</option>
+                                <option value="Livrée" {% if commande.statut == 'Livrée' %}selected{% endif %}>Livrée</option>
+                                <option value="Annulée" {% if commande.statut == 'Annulée' %}selected{% endif %}>Annulée</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Statut du paiement actuel</label>
+                            <div class="info-box">
+                                {% if commande.paiement_statut == 'EnAttente' %}
+                                    <i class="fas fa-clock text-warning me-2"></i> En attente
+                                {% elif commande.paiement_statut == 'Payé' %}
+                                    <i class="fas fa-check-circle text-success me-2"></i> Payé
+                                {% elif commande.paiement_statut == 'Refuse' %}
+                                    <i class="fas fa-times-circle text-danger me-2"></i> Refusé
+                                {% else %}
+                                    <i class="fas fa-clock text-warning me-2"></i> En attente
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="paiement_statut" class="form-label fw-bold">Modifier le statut du paiement</label>
+                            <div class="input-group">
+                                <select class="form-select custom-select" id="paiement_statut" name="paiement_statut">
+                                    <option value="EnAttente" {% if commande.paiement_statut == 'EnAttente' %}selected{% endif %}>
+                                        <i class="fas fa-clock"></i> En attente
+                                    </option>
+                                    <option value="Paye" {% if commande.paiement_statut == 'Payé' %}selected{% endif %}>
+                                        <i class="fas fa-check-circle"></i> Payé
+                                    </option>
+                                    <option value="Refuse" {% if commande.paiement_statut == 'Refuse' %}selected{% endif %}>
+                                        <i class="fas fa-times-circle"></i> Refusé
+                                    </option>
+                                </select>
+                                <button type="submit" class="btn btn-gradient">
+                                    <i class="fas fa-save me-2"></i> Mettre à jour
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Articles commandés -->
+        <div class="col-md-6">
+            <div class="card custom-card h-100">
+                <div class="card-header custom-card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shopping-cart me-2 text-gradient"></i>
+                        Articles commandés
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table order-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Article</th>
+                                    <th class="text-center">Qté</th>
+                                    <th class="text-end">Prix</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ligne in lignes %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if ligne.produit.image %}
+                                                <div class="item-image-wrapper">
+                                                    <img src="{{ ligne.produit.image.url }}" alt="{{ ligne.produit.nom }}" 
+                                                         class="item-image">
+                                                </div>
+                                            {% endif %}
+                                            <div class="item-details">
+                                                <h6 class="item-title">{{ ligne.produit.nom }}</h6>
+                                                <span class="item-category">{{ ligne.produit.categorie }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="item-quantity">{{ ligne.quantite }}</span>
+                                    </td>
+                                    <td class="text-end">{{ ligne.sous_total }} MAD</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-end fw-bold">Total (dont les frais)</td>
+                                    <td class="text-end fw-bold fs-5 text-primary">{{ commande.montant_total }} MAD</td>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Variables */
+    :root {
+        --primary-gradient: linear-gradient(45deg, #4e73df, #224abe);
+        --secondary-gradient: linear-gradient(45deg, #1cc88a, #13855c);
+        --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        --transition-speed: 0.3s;
+        --border-radius: 10px;
+        --table-header-bg: #f8f9fc;
+        --table-row-hover: #f8f9fc;
+        --product-image-size: 60px;
+        --primary-color: #4e73df;
+        --secondary-color: #1cc88a;
+        --text-color: #5a5c69;
+        --border-color: #e3e6f0;
+        --hover-bg: #f8f9fc;
+        --image-size: 50px;
+    }
+
+    /* Text Gradient */
+    .text-gradient {
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Custom Card */
+    .custom-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        transition: transform var(--transition-speed);
+    }
+
+    .custom-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .custom-card-header {
+        background: white;
+        border-bottom: 1px solid rgba(0,0,0,.125);
+        border-radius: 15px 15px 0 0 !important;
+        padding: 1rem 1.5rem;
+    }
+
+    /* Info Box */
+    .info-box {
+        background: #f8f9fc;
+        border-radius: 10px;
+        padding: 1rem;
+        border: 1px solid #e3e6f0;
+        transition: all var(--transition-speed);
+    }
+
+    .info-box:hover {
+        background: #eaecf4;
+        transform: translateX(5px);
+    }
+
+    /* Custom Select */
+    .custom-select {
+        border-radius: 10px;
+        border: 1px solid #e3e6f0;
+        padding: 0.5rem 1rem;
+        transition: all var(--transition-speed);
+    }
+
+    .custom-select:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+
+    /* Gradient Button */
+    .btn-gradient {
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        border-radius: 10px;
+        padding: 0.5rem 1.5rem;
+        transition: all var(--transition-speed);
+    }
+
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 115, 223, 0.4);
+        color: white;
+    }
+
+    /* Table Styles */
+    .order-items-table {
+        border: none;
+        margin-bottom: 0;
+    }
+
+    .order-items-table thead th {
+        background: white;
+        border-bottom: 2px solid var(--border-color);
+        color: var(--text-color);
+        font-weight: 600;
+        padding: 1rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .order-items-table tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .order-items-table tbody tr:hover {
+        background-color: var(--hover-bg);
+    }
+
+    .order-items-table td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    /* Item Image */
+    .item-image-wrapper {
+        width: var(--image-size);
+        height: var(--image-size);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-right: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .item-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .item-image:hover {
+        transform: scale(1.1);
+    }
+
+    /* Item Details */
+    .item-details {
+        flex: 1;
+    }
+
+    .item-title {
+        margin: 0;
+        color: var(--text-color);
+        font-weight: 600;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .item-category {
+        color: #858796;
+        font-size: 0.85rem;
+    }
+
+    /* Quantity */
+    .item-quantity {
+        display: inline-block;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    /* Footer */
+    .order-items-table tfoot td {
+        padding: 1.25rem 1rem;
+        border-top: 2px solid var(--border-color);
+    }
+
+    /* Custom Alert */
+    .custom-alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .container-fluid {
+            padding: 1rem;
+        }
+        
+        .custom-card {
+            margin-bottom: 1rem;
+        }
+
+        .item-image-wrapper {
+            width: 40px;
+            height: 40px;
+        }
+
+        .item-title {
+            font-size: 0.9rem;
+        }
+
+        .item-category {
+            font-size: 0.8rem;
+        }
+
+        .item-quantity {
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .order-items-table td {
+            padding: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}

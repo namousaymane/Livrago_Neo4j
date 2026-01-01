@@ -1,0 +1,801 @@
+{% load static %}
+{% load custom_filters %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - LivraGo</title>
+    <link rel="shortcut icon" href="{% static 'livrago/images/favicon-32x32.png' %}" type="image/png"/>
+    <link rel="stylesheet" href="{% static 'livrago/css/styles.css' %}">
+    <script src="{% static 'livrago/js/session-manager.js' %}"></script>
+    <style>
+        body { background: #f8f8f8; }
+        .logo-container {
+            text-align: left;
+            padding: 0.8rem 2rem;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo-container img {
+            height: 35px;
+            width: auto;
+        }
+        .checkout-container { display: flex; flex-wrap: wrap; gap: 2rem; max-width: 1100px; margin: 2rem auto; }
+        .checkout-main { flex: 2; background: #fff; border-radius: 1.2rem; box-shadow: 0 2px 8px #eee; padding: 2.5rem 2rem; min-width: 320px; }
+        .checkout-summary { flex: 1; background: #fff; border-radius: 1.2rem; box-shadow: 0 2px 8px #eee; padding: 2rem 1.5rem; min-width: 280px; height: fit-content; }
+        .checkout-title { font-size: 2.2rem; font-weight: 700; color: var(--primary-color); margin-bottom: 1.5rem; }
+        .back-arrow { 
+            display: inline-flex; 
+            align-items: center; 
+            text-decoration: none; 
+            color: var(--primary-color); 
+            margin-right: 1rem; 
+            font-size: 1.8rem; 
+            transition: transform 0.2s; 
+        }
+        .back-arrow:hover { 
+            transform: translateX(-3px); 
+        }
+        .checkout-products { margin-bottom: 2.5rem; }
+        .checkout-product { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #eee; }
+        .checkout-product:last-child { border-bottom: none; }
+        .checkout-product-info { display: flex; align-items: center; gap: 1rem; }
+        .checkout-product-img { width: 48px; height: 48px; border-radius: 0.7rem; object-fit: cover; background: #f3f3f3; }
+        .checkout-product-name { font-weight: 600; font-size: 1.1rem; }
+        .checkout-product-qty { color: #888; font-size: 1.1rem; margin: 0 0.7rem; }
+        .checkout-product-price { color: var(--primary-color); font-weight: 700; font-size: 1.1rem; }
+        .checkout-section-title { font-size: 1.3rem; font-weight: 600; margin: 2rem 0 1rem 0; color: #222; }
+        .checkout-delivery, .checkout-payment { background: #fafafa; border-radius: 0.7rem; padding: 1.2rem 1rem; margin-bottom: 1.5rem; }
+        .checkout-summary-title { font-size: 1.4rem; font-weight: 700; color: #222; margin-bottom: 1.2rem; }
+        .checkout-summary-row { display: flex; justify-content: space-between; margin-bottom: 0.7rem; font-size: 1.1rem; }
+        .checkout-summary-total { font-size: 1.3rem; font-weight: 700; color: var(--primary-color); margin-top: 1.2rem; }
+        .btn-pay { width: 100%; background: var(--primary-color); color: #fff; border: none; border-radius: 0.8rem; font-size: 1.2rem; font-weight: 700; padding: 1.1rem 0; margin-top: 1.5rem; cursor: pointer; transition: background 0.2s; }
+        .btn-pay:hover { background: var(--red-color-1); }
+        @media (max-width: 900px) {
+            .checkout-container { flex-direction: column; }
+            .checkout-main, .checkout-summary { min-width: 0; width: 100%; }
+        }
+
+        /* Hadi partie popup */
+        .custom-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: popupFadeIn 0.3s ease;
+        }
+
+        @keyframes popupFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-popup-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .custom-popup-message {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .custom-popup-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .custom-popup-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .custom-popup-btn-cancel {
+            background: #f1f1f1;
+            color: #666;
+        }
+
+        .custom-popup-btn-cancel:hover {
+            background: #e5e5e5;
+        }
+
+        .custom-popup-btn-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .custom-popup-btn-confirm:hover {
+            background: var(--red-color-1);
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <a href="{% url 'livrago:produit_list' %}">
+            <img src="{% static 'livrago/images/logo.png' %}" alt="LivraGo Logo">
+        </a>
+    </div>
+    <div class="checkout-container">
+        <section class="checkout-main">
+            <div class="checkout-title">
+                <a href="{% url 'livrago:produit_list' %}" class="back-arrow">← Récapitulatif de la commande</a>
+            </div>
+            <form method="POST" action="{% url 'livrago:order_confirmation' %}">
+                {% csrf_token %}
+                <div class="checkout-products" id="checkout-products">
+                    {% if items %}
+                        {% for item in items %}
+                        <div class="checkout-product">
+                            <div class="checkout-product-info">
+                                <button class="btn-checkout-minus" data-produit-id="{{ item.id }}" style="width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:white;color:var(--primary-color);font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-right:0.5rem;">-</button>
+                                <button class="btn-checkout-plus" data-produit-id="{{ item.id }}" style="width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:white;color:var(--primary-color);font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-right:0.7rem;">+</button>
+                                <img src="{{ item.image }}" class="checkout-product-img" alt="Produit">
+                                <span class="checkout-product-name">{{ item.nom }}</span>
+                                <span class="checkout-product-qty">x{{ item.quantite }}</span>
+                            </div>
+                            <span class="checkout-product-price">{{ item.sous_total|floatformat:2 }} MAD</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="color:#888; text-align:center;">Votre panier est vide.</div>
+                    {% endif %}
+                </div>
+                <div class="checkout-section-title">Détails de livraison</div>
+                <div class="checkout-delivery">
+                    <div style="margin-bottom:1rem;">
+                        <div id="map" style="width:100%;height:300px;border-radius:0.5rem;margin-bottom:1rem;"></div>
+                        <label for="adresse" style="font-weight:500;">Adresse de livraison</label><br>
+                        <input type="text" id="adresse" name="adresse" placeholder="Votre adresse de livraison..." style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;margin-top:0.5rem;" required>
+                    </div>
+                    <div style="margin-bottom:1rem;">
+                        <label for="phone" style="font-weight:500;">Téléphone</label><br>
+                        <input type="text" id="phone" name="phone" placeholder="Votre numéro de téléphone..." style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;margin-top:0.5rem;" required>
+                    </div>
+                    <div>
+                        <label for="horaire" style="font-weight:500;">Créneau de livraison</label><br>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <div style="flex: 1;">
+                                <input type="datetime-local" 
+                                       id="horaire" 
+                                       name="horaire" 
+                                       style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;"
+                                       step="1800"
+                                       min=""
+                                       required>
+                            </div>
+                            <div style="flex: 1;">
+                                <select id="delivery_type" name="delivery_type" style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;">
+                                    <option value="asap">Livraison rapide (15-45 min)</option>
+                                    <option value="scheduled">Livraison programmée</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="checkout-section-title">Méthode de paiement</div>
+                <div class="checkout-payment">
+                    <select id="payment_method" name="payment_method" style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;">
+                        <option value="">Sélectionnez un mode de paiement</option>
+                        <option value="card">Carte bancaire</option>
+                        <option value="cash">Espèces à la livraison</option>
+                    </select>
+
+                    <!-- Formulaire de paiement par carte -->
+                    <div id="card_payment_form" style="display: none; margin-top: 1rem;">
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 0.5rem;">
+                            <div style="margin-bottom: 1rem;">
+                                <label for="card_number" style="font-weight:500; display:block; margin-bottom:0.5rem;">Numéro de carte</label>
+                                <input type="text" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" 
+                                       style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;"
+                                       maxlength="19" pattern="[0-9\s]{13,19}">
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <label for="expiry_date" style="font-weight:500; display:block; margin-bottom:0.5rem;">Date d'expiration</label>
+                                    <input type="text" id="expiry_date" name="expiry_date" placeholder="MM/AA" 
+                                           style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;"
+                                           maxlength="5" pattern="(0[1-9]|1[0-2])\/([0-9]{2})">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label for="cvv" style="font-weight:500; display:block; margin-bottom:0.5rem;">CVV</label>
+                                    <input type="text" id="cvv" name="cvv" placeholder="123" 
+                                           style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;"
+                                           maxlength="3" pattern="[0-9]{3}">
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label for="card_name" style="font-weight:500; display:block; margin-bottom:0.5rem;">Nom sur la carte</label>
+                                <input type="text" id="card_name" name="card_name" placeholder="AYMANE NAMOUS" 
+                                       style="width:100%;padding:0.7rem;border-radius:0.5rem;border:1px solid #ddd;">
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" 
+                                     alt="Mastercard" style="height: 25px;">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" 
+                                     alt="Visa" style="height: 25px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-pay">Payer la commande</button>
+            </form>
+        </section>
+        <aside class="checkout-summary">
+            <div class="checkout-summary-title">Résumé</div>
+            <div class="checkout-summary-row"><span>Produits</span><span>{{ total|floatformat:2 }} MAD</span></div>
+            <div class="checkout-summary-row">
+                <span>Livraison</span>
+                <span style="color:var(--primary-color);font-weight:600;">
+                    {% if frais_livraison == 0 %}
+                        Gratuite
+                    {% else %}
+                        {{ frais_livraison|floatformat:2 }} MAD
+                    {% endif %}
+                </span>
+            </div>
+            {% if total < seuil_livraison_gratuite %}
+                <div style="font-size: 0.9rem; color: #666; margin: -0.5rem 0 0.5rem 0;">
+                    Plus que {{ seuil_livraison_gratuite|sub:total|floatformat:2 }} MAD pour la livraison gratuite !
+                </div>
+            {% endif %}
+            <div class="checkout-summary-row">
+                <span>Frais de service (10%)</span>
+                <span>{{ frais_service|floatformat:2 }} MAD</span>
+            </div>
+            <div class="checkout-summary-total">TOTAL : {{ total_general|floatformat:2 }} MAD</div>
+        </aside>
+    </div>
+
+    <div class="custom-popup-overlay" id="customPopup">
+        <div class="custom-popup">
+            <div class="custom-popup-title">Confirmation</div>
+            <div class="custom-popup-message">Êtes-vous sûr de vouloir supprimer ce dernier produit ? Votre panier sera vidé.</div>
+            <div class="custom-popup-buttons">
+                <button class="custom-popup-btn custom-popup-btn-cancel" id="popupCancel">Annuler</button>
+                <button class="custom-popup-btn custom-popup-btn-confirm" id="popupConfirm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        //Gestion de sessiosn utilisateurs
+        document.addEventListener('DOMContentLoaded', function() {
+            SessionManager.init('client');
+        });
+    </script>
+</body>
+<script>
+// Gestion de + et -
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+let pendingAction = null;
+
+function showCustomPopup() {
+    const popup = document.getElementById('customPopup');
+    popup.style.display = 'flex';
+}
+
+function hideCustomPopup() {
+    const popup = document.getElementById('customPopup');
+    popup.style.display = 'none';
+    pendingAction = null;
+}
+
+document.getElementById('popupCancel').addEventListener('click', hideCustomPopup);
+document.getElementById('popupConfirm').addEventListener('click', function() {
+    if (pendingAction) {
+        pendingAction();
+    }
+    hideCustomPopup();
+});
+
+function saveFormValues() {
+    const adresse = document.getElementById('adresse').value;
+    const phone = document.getElementById('phone').value;
+    const horaire = document.getElementById('horaire').value;
+    const deliveryType = document.getElementById('delivery_type').value;
+    const paymentMethod = document.getElementById('payment_method').value;
+
+    
+     localStorage.setItem('checkout_adresse', adresse);
+    localStorage.setItem('checkout_phone', phone);
+     localStorage.setItem('checkout_horaire', horaire);
+    localStorage.setItem('checkout_delivery_type', deliveryType);
+    localStorage.setItem('checkout_payment_method', paymentMethod);
+}
+
+function restoreFormValues() {
+    const adresse = localStorage.getItem('checkout_adresse');
+    const phone = localStorage.getItem('checkout_phone');
+    const horaire = localStorage.getItem('checkout_horaire');
+    const deliveryType = localStorage.getItem('checkout_delivery_type');
+    const paymentMethod = localStorage.getItem('checkout_payment_method');
+    
+    if (adresse) document.getElementById('adresse').value = adresse;
+    if (phone) document.getElementById('phone').value = phone;
+    if (horaire) document.getElementById('horaire').value = horaire;
+    if (deliveryType) document.getElementById('delivery_type').value = deliveryType;
+    if (paymentMethod) document.getElementById('payment_method').value = paymentMethod;
+    
+    localStorage.removeItem('checkout_adresse');
+    localStorage.removeItem('checkout_phone');
+    localStorage.removeItem('checkout_horaire');
+    localStorage.removeItem('checkout_delivery_type');
+    localStorage.removeItem('checkout_payment_method');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const adresseInput = document.getElementById('adresse');
+    const phoneInput = document.getElementById('phone');
+    const form = document.querySelector('form');
+
+    restoreFormValues();
+
+    function preventEnterSubmit(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            return false;
+        }
+    }
+
+    if (adresseInput) {
+        adresseInput.addEventListener('keydown', preventEnterSubmit);
+    }
+    if (phoneInput) {
+        phoneInput.addEventListener('keydown', preventEnterSubmit);
+    }
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Operations de verifications des entréees
+            if (!adresseInput.value.trim()) {
+                alert('Veuillez entrer une adresse valide');
+                adresseInput.focus();
+                return;
+            }
+
+            const phoneRegex = /^\+?\d{8,15}$/;
+            if (!phoneRegex.test(phoneInput.value.trim())) {
+                alert('Veuillez entrer un numéro de téléphone valide (8 à 15 chiffres, avec ou sans +)');
+                phoneInput.focus();
+                return;
+            }
+
+            this.submit();
+        });
+    }
+});
+
+// Modifier la gestion des boutons + et -
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('checkout-products').addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-checkout-plus') || e.target.classList.contains('btn-checkout-minus')) {
+            const produitId = e.target.getAttribute('data-produit-id');
+            if (!produitId || isNaN(Number(produitId))) return;
+
+            saveFormValues();
+
+            if (e.target.classList.contains('btn-checkout-minus')) {
+                const totalProducts = document.querySelectorAll('.checkout-product').length;
+                const currentQty = parseInt(e.target.parentElement.querySelector('.checkout-product-qty').textContent.replace('x', ''));
+                
+                if (totalProducts === 1 && currentQty === 1) {
+                    e.preventDefault();
+                    pendingAction = function() {
+                        e.target.disabled = true;
+                        const quantite = -1;
+                        
+                        fetch('/ajouter-au-panier/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken'),
+                            },
+                            body: JSON.stringify({ produit_id: produitId, quantite: quantite })
+                        })
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Erreur réseau: ' + response.status);
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.success) {
+                                window.location.href = "{% url 'livrago:produit_list' %}";
+                            } else {
+                                alert(data.message || 'Une erreur est survenue');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Erreur complète:', error);
+                            alert('Une erreur est survenue lors de la mise à jour du panier');
+                        })
+                        .finally(() => {
+                            e.target.disabled = false;
+                        });
+                    };
+                    showCustomPopup();
+                    return;
+                }
+            }
+
+            e.target.disabled = true;
+            const quantite = e.target.classList.contains('btn-checkout-plus') ? 1 : -1;
+            
+            fetch('/ajouter-au-panier/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({ produit_id: produitId, quantite: quantite })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erreur réseau: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    if (data.cart_empty) {
+                        window.location.href = "{% url 'livrago:produit_list' %}";
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    alert(data.message || 'Une erreur est survenue');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur complète:', error);
+                alert('Une erreur est survenue lors de la mise à jour du panier');
+            })
+            .finally(() => {
+                e.target.disabled = false;
+            });
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const horaireInput = document.getElementById('horaire');
+    const deliveryTypeSelect = document.getElementById('delivery_type');
+    
+    const now = new Date();
+    // Arrondi de 30min
+    now.setMinutes(Math.ceil(now.getMinutes() / 30) * 30);
+    now.setSeconds(0);
+    now.setMilliseconds(0);
+    
+    // Calcul de date max de livraison +7jrs de now
+    const maxDate = new Date(now);
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    // Formatage des dates
+    const minDateTime = now.toISOString().slice(0, 16);
+    const maxDateTime = maxDate.toISOString().slice(0, 16);
+    
+    horaireInput.min = minDateTime;
+    horaireInput.max = maxDateTime;
+    
+    const defaultTime = new Date(now);
+    defaultTime.setMinutes(defaultTime.getMinutes() + 30);
+    horaireInput.value = defaultTime.toISOString().slice(0, 16);
+    
+    deliveryTypeSelect.addEventListener('change', function() {
+        if (this.value === 'asap') {
+            horaireInput.disabled = true;
+            horaireInput.value = '';
+        } else {
+            horaireInput.disabled = false;
+            if (!horaireInput.value) {
+                horaireInput.value = defaultTime.toISOString().slice(0, 16);
+            }
+        }
+    });
+    
+    if (deliveryTypeSelect.value === 'asap') {
+        horaireInput.disabled = true;
+        horaireInput.value = '';
+    }
+
+    const dateInfo = document.createElement('div');
+    dateInfo.style.fontSize = '0.9rem';
+    dateInfo.style.color = '#666';
+    dateInfo.style.marginTop = '0.5rem';
+    dateInfo.textContent = `Livraison disponible du ${formatDate(now)} au ${formatDate(maxDate)}`;
+    horaireInput.parentNode.appendChild(dateInfo);
+});
+
+// format de date en francais
+function formatDate(date) {
+    const options = { 
+        weekday: 'long', 
+        day: 'numeric', 
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    return date.toLocaleDateString('fr-FR', options);
+}
+</script>
+<script>
+    // Gestion de la map 
+let map;
+let marker;
+let geocoder;
+let autocomplete;
+let debounceTimer;
+let lastGeocodeRequest = null;
+
+function initMap() {
+    try {
+        // point initial casa
+        const defaultLocation = { lat: 33.5731, lng: -7.5898 };
+        
+        // initialisation de la map
+        const mapElement = document.getElementById("map");
+        if (!mapElement) {
+            console.error("L'élément avec l'ID 'map' n'a pas été trouvé");
+            return;
+        }
+
+        map = new google.maps.Map(mapElement, {
+            zoom: 13,
+            center: defaultLocation,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: false
+        });
+
+        // initialisation du marker
+        marker = new google.maps.Marker({
+            position: defaultLocation,
+            map: map,
+            draggable: true
+        });
+
+        // intilisation du geocoder 
+        geocoder = new google.maps.Geocoder();
+
+        const adresseInput = document.getElementById('adresse');
+        if (!adresseInput) {
+            console.error("L'élément avec l'ID 'adresse' n'a pas été trouvé");
+            return;
+        }
+
+        // Restriction uniquement maroc
+        const options = {
+            types: ['address'],
+            componentRestrictions: { country: 'MA' },
+            fields: ['formatted_address', 'geometry', 'name'],
+            strictBounds: true
+        };
+
+        autocomplete = new google.maps.places.Autocomplete(adresseInput, options);
+
+        adresseInput.addEventListener('input', debounce(updateMapFromAddress, 1000));
+        
+        marker.addListener('dragend', debounce(updateAddressFromMarker, 500));
+
+        autocomplete.addListener('place_changed', function() {
+            const place = autocomplete.getPlace();
+            if (place.geometry) {
+                map.setCenter(place.geometry.location);
+                marker.setPosition(place.geometry.location);
+            }
+        });
+
+            console.log("Map bien initalisee");
+    } catch (error) {
+
+        console.error("Erreur de generation de la map", error);
+    }
+}
+
+// fonction pour reduire les appels et economiser l'api
+function debounce(func, wait) {
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(debounceTimer);
+            func(...args);
+        };
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(later, wait);
+    };
+}
+
+function updateMapFromAddress() {
+    const address = document.getElementById('adresse').value;
+    if (!address || address.length < 3) return; // Hna pas d'appel si adresse pas longue
+
+    if (lastGeocodeRequest) {
+        lastGeocodeRequest.cancel();
+    }
+
+    geocoder.geocode({ 
+        address: address,
+        componentRestrictions: {
+            country: 'MA'
+        }
+    }, (results, status) => {
+        if (status === 'OK') {
+            const location = results[0].geometry.location;
+            map.setCenter(location);
+            marker.setPosition(location);
+        }
+    });
+}
+
+function updateAddressFromMarker() {
+    const position = marker.getPosition();
+    
+    if (lastGeocodeRequest) {
+        lastGeocodeRequest.cancel();
+    }
+
+    geocoder.geocode({ 
+        location: position,
+        componentRestrictions: {
+            country: 'MA'
+        }
+    }, (results, status) => {
+        if (status === 'OK' && results[0]) {
+            document.getElementById('adresse').value = results[0].formatted_address;
+        }
+    });
+}
+
+// Fonction pour gérer les erreurs de chargement de l'API Google Maps
+function handleGoogleMapsError() {
+    console.error("Erreur lors du chargement de l'API Google Maps");
+    const mapElement = document.getElementById("map");
+    if (mapElement) {
+        mapElement.innerHTML = "<div style='padding: 20px; text-align: center; color: #666;'>Impossible de charger la carte. Veuillez réessayer plus tard.</div>";
+    }
+}
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places&callback=initMap" async defer onerror="handleGoogleMapsError()"></script>
+<script>
+document.getElementById('payment_method').addEventListener('change', function() {
+    const cardForm = document.getElementById('card_payment_form');
+    cardForm.style.display = this.value === 'card' ? 'block' : 'none';
+});
+
+// Formatage  du numéro de carte
+document.getElementById('card_number').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    let formattedValue = '';
+    for(let i = 0; i < value.length; i++) {
+        if(i > 0 && i % 4 === 0) {
+            formattedValue += ' ';
+        }
+        formattedValue += value[i];
+    }
+    e.target.value = formattedValue;
+});
+
+// Formatage  de la date d'expiration
+document.getElementById('expiry_date').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+        value = value.substring(0,2) + '/' + value.substring(2);
+    }
+    e.target.value = value;
+});
+
+// Validation du formulaire de carte
+document.querySelector('.btn-pay').addEventListener('click', function(e) {
+    const paymentMethod = document.getElementById('payment_method').value;
+    const phone = document.getElementById('phone').value.trim();
+    const phoneRegex = /^\+?\d{8,15}$/;
+    
+    if (!phoneRegex.test(phone)) {
+        e.preventDefault();
+        alert('Veuillez entrer un numéro de téléphone valide (8 à 15 chiffres, avec ou sans +).');
+        document.getElementById('phone').focus();
+        return;
+    }
+    
+    if (paymentMethod === 'card') {
+        const cardNumber = document.getElementById('card_number').value.replace(/\s/g, '');
+        const expiryDate = document.getElementById('expiry_date').value;
+        const cvv = document.getElementById('cvv').value;
+        const cardName = document.getElementById('card_name').value;
+
+        if (!cardNumber || !expiryDate || !cvv || !cardName) {
+            e.preventDefault();
+            alert('Veuillez remplir tous les champs du formulaire de carte');
+            return;
+        }
+       
+
+        const [month, year] = expiryDate.split('/');
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear() % 100;
+        const currentMonth = currentDate.getMonth() + 1;
+
+        if (parseInt(year) < currentYear || 
+            (parseInt(year) === currentYear && parseInt(month) < currentMonth)) {
+            e.preventDefault();
+            alert('La carte a expiré');
+            return;
+        }
+    }
+});
+
+// Algo de luhn pour valider la carte
+function isValidCardNumber(number) {
+    let sum = 0;
+    let isEven = false;
+    
+    for (let i = number.length - 1; i >= 0; i--) {
+        let digit = parseInt(number[i]);
+        
+        if (isEven) {
+            digit *= 2;
+            if (digit > 9) {
+                digit -= 9;
+            }
+        }
+        
+        sum += digit;
+        isEven = !isEven;
+    }
+    
+    return sum % 10 === 0;
+}
+</script>
+</html>  
